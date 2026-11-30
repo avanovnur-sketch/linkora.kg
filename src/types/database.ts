@@ -1,0 +1,263 @@
+// Типы схемы Supabase (public).
+// Сгенерированы через Supabase `generate_typescript_types` и дополнены RPC-функциями.
+// Перегенерировать: npx supabase gen types typescript --project-id <ref> > src/types/database.ts
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+type Timestamps = { created_at: string; updated_at: string }
+
+type Enums_ = {
+  account_type: 'developer' | 'company'
+  achievement_type: 'diploma' | 'hackathon' | 'competition' | 'award' | 'open_source' | 'professional' | 'other'
+  app_role: 'user' | 'developer' | 'company' | 'moderator' | 'admin'
+  company_activity:
+    | 'it_company'
+    | 'startup'
+    | 'cafe_restaurant'
+    | 'shop'
+    | 'online_shop'
+    | 'education'
+    | 'medicine'
+    | 'manufacturing'
+    | 'entrepreneurship'
+    | 'private_client'
+    | 'other'
+  company_size: 'solo' | 's2_10' | 's11_50' | 's51_200' | 's201_1000' | 's1000_plus'
+  education_kind: 'higher' | 'college' | 'school' | 'online_course' | 'it_school' | 'other'
+  education_status: 'studying' | 'completed' | 'paused' | 'dropped'
+  experience_type: 'commercial' | 'freelance' | 'internship' | 'educational' | 'personal' | 'open_source'
+  project_status: 'idea' | 'in_progress' | 'completed' | 'maintained' | 'archived'
+  project_type: 'personal' | 'educational' | 'commercial' | 'team' | 'open_source'
+  skill_level: 'beginner' | 'intermediate' | 'advanced' | 'expert'
+  social_provider: 'google' | 'github' | 'gitlab' | 'telegram' | 'figma' | 'linkedin' | 'behance' | 'dribbble'
+  theme_preference: 'light' | 'dark' | 'system'
+  visibility_level: 'public' | 'registered' | 'verified_companies' | 'private'
+}
+
+/** Описание таблицы: Row — то, что читаем; Insert — обязательные поля + опциональные. */
+type Table<Row, Required extends keyof Row> = {
+  Row: Row
+  Insert: Pick<Row, Required> & Partial<Omit<Row, Required>>
+  Update: Partial<Row>
+  Relationships: []
+}
+
+export type ProfileRow = {
+  id: string
+  first_name: string | null
+  last_name: string | null
+  display_name: string | null
+  username: string | null
+  avatar_url: string | null
+  account_type: Enums_['account_type'] | null
+  onboarding_completed: boolean
+  country: string | null
+  city: string | null
+  timezone: string | null
+} & Timestamps
+
+export type UserRoleRow = {
+  id: string
+  user_id: string
+  role: Enums_['app_role']
+  granted_by: string | null
+} & Timestamps
+
+export type DeveloperProfileRow = {
+  user_id: string
+  headline: string | null
+  short_bio: string | null
+  about: string | null
+  languages: string[]
+  specializations: string[]
+  other_specialization: string | null
+  no_commercial_experience: boolean
+  work_statuses: string[]
+  desired_position: string | null
+  salary_min: number | null
+  salary_max: number | null
+  salary_currency: string
+  work_formats: string[]
+  open_to_relocation: boolean
+  available_from: string | null
+  links: Json
+  current_step: number
+  completed_steps: number[]
+} & Timestamps
+
+export type CompanyProfileRow = {
+  user_id: string
+  name: string | null
+  activity_type: Enums_['company_activity'] | null
+  short_description: string | null
+  website: string | null
+  contact_email: string | null
+  phone: string | null
+  telegram: string | null
+  contact_person_name: string | null
+  contact_person_position: string | null
+  company_size: Enums_['company_size'] | null
+  industry: string | null
+  is_verified: boolean
+  verified_at: string | null
+} & Timestamps
+
+export type SkillRow = {
+  id: string
+  name: string
+  slug: string
+  category: string
+  is_system: boolean
+  created_by: string | null
+} & Timestamps
+
+export type DeveloperSkillRow = {
+  id: string
+  user_id: string
+  skill_id: string
+  level: Enums_['skill_level']
+  years_experience: number | null
+  wants_to_learn_more: boolean
+} & Timestamps
+
+export type EducationRow = {
+  id: string
+  user_id: string
+  kind: Enums_['education_kind']
+  institution: string
+  specialization: string | null
+  degree_level: string | null
+  start_date: string | null
+  end_date: string | null
+  status: Enums_['education_status']
+  description: string | null
+  verification_url: string | null
+  sort_order: number
+} & Timestamps
+
+export type WorkExperienceRow = {
+  id: string
+  user_id: string
+  experience_type: Enums_['experience_type']
+  company: string | null
+  position: string
+  description: string | null
+  technologies: string[]
+  start_date: string
+  end_date: string | null
+  is_current: boolean
+  achievements: string | null
+  sort_order: number
+} & Timestamps
+
+export type PortfolioProjectRow = {
+  id: string
+  user_id: string
+  title: string
+  description: string | null
+  category: string | null
+  screenshots: string[]
+  video_url: string | null
+  demo_url: string | null
+  github_url: string | null
+  figma_url: string | null
+  technologies: string[]
+  role: string | null
+  contribution: string | null
+  created_on: string | null
+  status: Enums_['project_status']
+  project_type: Enums_['project_type']
+  ready_for_sale: boolean
+  sort_order: number
+} & Timestamps
+
+export type CertificateRow = {
+  id: string
+  user_id: string
+  title: string
+  issuer: string | null
+  issue_date: string | null
+  expiry_date: string | null
+  credential_id: string | null
+  credential_url: string | null
+  file_url: string | null
+} & Timestamps
+
+export type AchievementRow = {
+  id: string
+  user_id: string
+  achievement_type: Enums_['achievement_type']
+  title: string
+  description: string | null
+  achieved_on: string | null
+  url: string | null
+} & Timestamps
+
+export type SocialAccountRow = {
+  id: string
+  user_id: string
+  provider: Enums_['social_provider']
+  connection_type: 'oauth' | 'manual'
+  external_id: string | null
+  username: string | null
+  display_name: string | null
+  profile_url: string | null
+  avatar_url: string | null
+  scopes: string[]
+  data: Json
+  is_verified: boolean
+  show_on_profile: boolean
+  last_synced_at: string | null
+} & Timestamps
+
+export type ProfileVisibilityRow = {
+  user_id: string
+  profile_level: Enums_['visibility_level']
+  field_levels: Json
+} & Timestamps
+
+export type UserPreferencesRow = {
+  user_id: string
+  theme: Enums_['theme_preference']
+  locale: string
+  email_notifications: boolean
+  marketing_emails: boolean
+} & Timestamps
+
+export type Database = {
+  __InternalSupabase: { PostgrestVersion: '17.1' }
+  public: {
+    Tables: {
+      profiles: Table<ProfileRow, 'id'>
+      user_roles: Table<UserRoleRow, 'user_id' | 'role'>
+      developer_profiles: Table<DeveloperProfileRow, 'user_id'>
+      company_profiles: Table<CompanyProfileRow, 'user_id'>
+      skills: Table<SkillRow, 'name' | 'slug'>
+      developer_skills: Table<DeveloperSkillRow, 'user_id' | 'skill_id'>
+      education: Table<EducationRow, 'user_id' | 'institution'>
+      work_experience: Table<WorkExperienceRow, 'user_id' | 'position' | 'start_date'>
+      portfolio_projects: Table<PortfolioProjectRow, 'user_id' | 'title'>
+      certificates: Table<CertificateRow, 'user_id' | 'title'>
+      achievements: Table<AchievementRow, 'user_id' | 'title'>
+      social_accounts: Table<SocialAccountRow, 'user_id' | 'provider'>
+      profile_visibility: Table<ProfileVisibilityRow, 'user_id'>
+      user_preferences: Table<UserPreferencesRow, 'user_id'>
+    }
+    Views: { [_ in never]: never }
+    Functions: {
+      choose_account_type: { Args: { p_type: Enums_['account_type'] }; Returns: undefined }
+      complete_onboarding: { Args: never; Returns: Json }
+      get_onboarding_missing_fields: { Args: never; Returns: string[] }
+      get_or_create_skill: { Args: { p_name: string; p_category?: string }; Returns: SkillRow }
+      is_username_available: { Args: { p_username: string }; Returns: boolean }
+      get_public_profile: { Args: { p_username: string }; Returns: Json }
+      delete_my_account: { Args: never; Returns: undefined }
+      has_role: { Args: { p_role: Enums_['app_role']; p_user_id: string }; Returns: boolean }
+      is_admin: { Args: never; Returns: boolean }
+    }
+    Enums: Enums_
+    CompositeTypes: { [_ in never]: never }
+  }
+}
+
+export type Enums<K extends keyof Enums_> = Enums_[K]

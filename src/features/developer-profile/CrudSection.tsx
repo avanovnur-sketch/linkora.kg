@@ -1,0 +1,180 @@
+import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
+import { EmptyState, Spinner } from '@/components/ui/display'
+import { Modal } from '@/components/ui/Modal'
+import { useToast } from '@/components/ui/Toast'
+import { getErrorMessage } from '@/lib/errors'
+import { developerService } from '@/services/developer.service'
+import type { Database } from '@/types/database'
+
+type Tables = Database['public']['Tables']
+export type CrudTable = 'education' | 'work_experience' | 'portfolio_projects' | 'certificates' | 'achievements'
+type Row<T extends CrudTable> = Tables[T]['Row']
+export type CrudPayload<T extends CrudTable> = Omit<Tables[T]['Insert'], 'user_id' | 'id'>
+
+export type CrudFormProps<T extends CrudTable> = {
+  initial: Row<T> | null
+  pending: boolean
+  onSubmit: (payload: CrudPayload<T>) => Promise<void>
+  onCancel: () => void
+}
+
+/**
+ * Универсальный раздел «список записей + модальная форма».
+ * Все изменения сразу сохраняются в Supabase (RLS гарантирует доступ только к своим записям).
+ */
+export function CrudSection<T extends CrudTable>({
+  table,
+  userId,
+  title,
+  description,
+  addLabel,
+  emptyTitle,
+  emptyIcon,
+  Form,
+  renderItem,
+  onChange,
+  modalSize = 'md',
+}: {
+  table: T
+  userId: string
+  title?: ReactNode
+  description?: ReactNode
+  addLabel: string
+  emptyTitle: string
+  emptyIcon?: ReactNode
+  Form: ComponentType<CrudFormProps<T>>
+  renderItem: (item: Row<T>) => ReactNode
+  onChange?: (items: Row<T>[]) => void
+  modalSize?: 'sm' | 'md' | 'lg'
+}) {
+  const toast = useToast()
+  const [items, setItems] = useState<Row<T>[] | null>(null)
+  const [editing, setEditing] = useState<Row<T> | null | 'new'>(null)
+  const [pending, setPending] = useState(false)
+  const onChangeRef = useRef(onChange)
+  useEffect(() => {
+    onChangeRef.current = onChange
+  }, [onChange])
+
+  const load = useCallback(async () => {
+    try {
+      const list = await developerService.list(table, userId)
+      setItems(list)
+      onChangeRef.current?.(list)
+    } catch (e) {
+      toast.error(getErrorMessage(e))
+    }
+  }, [table, userId, toast])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const submit = async (payload: CrudPayload<T>) => {
+    if (pending) return
+    setPending(true)
+    try {
+      if (editing && editing !== 'new') {
+        await developerService.update(table, (editing as { id: string }).id, payload as Tables[T]['Update'])
+      } else {
+        await developerService.insert(table, { ...payload, user_id: userId } as Tables[T]['Insert'])
+      }
+      setEditing(null)
+      toast.success('Сохранено')
+      await load()
+    } catch (e) {
+      toast.error(getErrorMessage(e))
+      throw e
+    } finally {
+      setPending(false)
+    }
+  }
+
+  const remove = async (item: Row<T>) => {
+    if (!window.confirm('Удалить запись? Это действие нельзя отменить.')) return
+    try {
+      await developerService.remove(table, (item as { id: string }).id)
+      await load()
+    } catch (e) {
+      toast.error(getErrorMessage(e))
+    }
+  }
+
+  return (
+    <section className="space-y-3">
+      {(title || description) && (
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            {title && <h3 className="text-[15px] font-semibold">{title}</h3>}
+            {description && <p className="text-[13px] text-muted">{description}</p>}
+          </div>
+          {items && items.length > 0 && (
+            <Button size="sm" variant="outline" onClick={() => setEditing('new')}>
+              <Plus className="size-4" /> {addLabel}
+            </Button>
+          )}
+        </div>
+      )}
+
+      {!items ? (
+        <Spinner />
+      ) : items.length === 0 ? (
+        <EmptyState
+          icon={emptyIcon}
+          title={emptyTitle}
+          action={
+            <Button size="sm" onClick={() => setEditing('new')}>
+              <Plus className="size-4" /> {addLabel}
+            </Button>
+          }
+        />
+      ) : (
+        <ul className="space-y-2.5">
+          {items.map((item) => (
+            <li
+              key={(item as { id: string }).id}
+              className="group flex gap-3 rounded-xl border border-border bg-surface px-4 py-3.5 transition-colors hover:border-border-strong"
+            >
+              <div className="min-w-0 flex-1">{renderItem(item)}</div>
+              <div className="flex shrink-0 gap-0.5">
+                <Button variant="ghost" size="icon" onClick={() => setEditing(item)} aria-label="Изменить">
+                  <Pencil className="size-4" />
+                </Button>
+                <Button variant="ghost" size="icon" onClick={() => remove(item)} aria-label="Удалить">
+                  <Trash2 className="size-4" />
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Modal open={editing !== null} onClose={() => !pending && setEditing(null)} title={editing === 'new' ? addLabel : 'Редактирование'} size={modalSize}>
+        {editing !== null && (
+          <Form
+            key={editing === 'new' ? 'new' : (editing as { id: string }).id}
+            initial={editing === 'new' ? null : editing}
+            pending={pending}
+            onSubmit={submit}
+            onCancel={() => setEditing(null)}
+          />
+        )}
+      </Modal>
+    </section>
+  )
+}
+
+export function FormFooter({ pending, onCancel }: { pending: boolean; onCancel: () => void }) {
+  return (
+    <div className="-mx-5 -mb-5 mt-6 flex justify-end gap-2 border-t border-border bg-surface px-5 py-3.5 sm:-mx-6 sm:px-6">
+      <Button variant="ghost" onClick={onCancel} disabled={pending}>
+        Отмена
+      </Button>
+      <Button type="submit" loading={pending}>
+        Сохранить
+      </Button>
+    </div>
+  )
+}
