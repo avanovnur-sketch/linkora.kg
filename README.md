@@ -1,5 +1,7 @@
 # Linkora
 
+Linkora (linkora.kg) — платформа для работы, проектов, обучения и общения.
+
 Регистрация, авторизация (email, Google, GitHub), подтверждение email, восстановление пароля, выбор типа аккаунта,
 анкета разработчика (10 шагов), профиль компании / клиента, личные кабинеты, подключённые аккаунты, настройки
 приватности и публичные профили.
@@ -23,15 +25,37 @@ npm run build                # проверка типов + production-сбор
 
 ```
 src/
-  components/   ui (кнопки, поля, модалки, загрузка файлов), layout (оболочки), routing (guards)
-  features/     auth, theme, developer-profile (мастер из 10 шагов), company-profile,
-                connected-accounts, privacy
-  pages/        auth, onboarding, dashboard, public, legal
-  services/     вся работа с Supabase (auth, profile, developer, company, storage, social, settings)
-  schemas/      Zod-схемы (клиентская валидация)
-  constants/    варианты выбора, маршруты, внешние сервисы
-  hooks/ lib/ types/ utils/ i18n/
+  components/
+    layout/        GlobalLayout, Footer, Logo, AuthLayout, OnboardingLayout
+      header/      GlobalHeader, AccountMenu, NotificationsButton, CommandPalette (Ctrl+K)
+      navigation/  MainSidebar, SectionSidebar, NavItemLink, MobileNavigation
+    feedback/      ErrorBoundary, RouteErrorPage, ConfirmDialog
+    routing/       guards: RequireAuth, GuestOnly, RequireOnboarded, OnboardingOnly, RequireRole
+    ui/            кнопки, поля, карточки, Skeleton, ErrorState, Popover/DropdownMenu, Tooltip, Modal, Toast
+  config/navigation/   по файлу на раздел (*.navigation.ts) + index.ts (фильтр по ролям, поиск раздела по пути)
+  features/       auth, theme, developer-profile, company-profile, connected-accounts, privacy
+  pages/          главная, auth, onboarding, dashboard, sections (разделы будущих этапов), public, legal
+  routes/         lazyPages — страницы, загружаемые по требованию
+  services/       вся работа с Supabase
+  lib/            supabase, queryClient, queryKeys, logger, errors
+  hooks/ schemas/ constants/ types/ utils/ i18n/
 supabase/migrations/   SQL-миграции
+```
+
+### Навигация
+
+* Разделы описываются конфигами в `src/config/navigation/*.navigation.ts`: пункты, группы, вложенность, роли,
+  счётчики и функции будущих этапов (`soon` — показываются с меткой «Скоро», без ссылки).
+* `MainSidebar` — переключение разделов (сворачивается, состояние сохраняется), `SectionSidebar` — меню текущего
+  раздела (скрывается), на телефоне — нижняя панель, выдвижное меню и вкладки раздела.
+* Скрытие пунктов по ролям — только удобство интерфейса. Доступ к данным проверяет сервер (RLS и RPC).
+* Новый раздел: создать `xxx.navigation.ts`, добавить его в `PLATFORM_SECTIONS` или `PERSONAL_SECTIONS` и
+  зарегистрировать маршрут в `src/router.tsx`.
+
+### Проверки
+
+```bash
+npm run check   # типы + линтер + сборка
 ```
 
 ## База данных (supabase/migrations)

@@ -1,7 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
 import { Alert } from '@/components/ui/display'
-import { ROUTES } from '@/constants/routes'
 
 function LegalLayout({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -13,9 +11,6 @@ function LegalLayout({ title, children }: { title: string; children: ReactNode }
         <div className="mt-8 space-y-6 text-[15px] leading-relaxed text-muted [&_h2]:mb-2 [&_h2]:text-lg [&_h2]:font-bold [&_h2]:text-fg">
           {children}
         </div>
-        <Link to={ROUTES.register} className="mt-10 inline-block text-sm font-medium text-primary hover:underline">
-          ← Вернуться к регистрации
-        </Link>
     </article>
   )
 }
