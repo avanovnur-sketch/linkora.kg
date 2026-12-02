@@ -1,15 +1,18 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Sparkles, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Badge, EmptyState, Spinner } from '@/components/ui/display'
 import { Checkbox, Field, Input, Select } from '@/components/ui/inputs'
+import { ErrorState } from '@/components/ui/ErrorState'
 import { useToast } from '@/components/ui/Toast'
 import { SKILL_CATEGORIES, SKILL_LEVELS } from '@/constants/options'
 import { useSubmitLock } from '@/hooks/useSubmitLock'
 import { useI18n } from '@/i18n'
 import { getErrorMessage } from '@/lib/errors'
+import { queryKeys } from '@/lib/queryKeys'
 import { skillSchema, type SkillInput } from '@/schemas/developer'
 import { developerService, type DeveloperSkillWithSkill } from '@/services/developer.service'
 import type { Enums, SkillRow } from '@/types/database'
@@ -22,23 +25,30 @@ export function SkillsStep() {
   const { t } = useI18n()
   const { userId } = useStep()
   const toast = useToast()
-  const [catalog, setCatalog] = useState<SkillRow[]>([])
-  const [mine, setMine] = useState<DeveloperSkillWithSkill[] | null>(null)
   const { run, pending } = useSubmitLock()
+  const queryClient = useQueryClient()
+  const mineKey = useMemo(() => queryKeys.developerSkills(userId), [userId])
+  const catalogQuery = useQuery({
+    queryKey: queryKeys.skillCatalog(),
+    queryFn: () => developerService.listSkillCatalog(),
+    staleTime: 5 * 60_000,
+  })
+  const mineQuery = useQuery({ queryKey: mineKey, queryFn: () => developerService.listMySkills(userId) })
+  const catalog = useMemo<SkillRow[]>(() => catalogQuery.data ?? [], [catalogQuery.data])
+  const mine = mineQuery.data ?? null
 
-  const load = useCallback(async () => {
-    try {
-      const [c, m] = await Promise.all([developerService.listSkillCatalog(), developerService.listMySkills(userId)])
-      setCatalog(c)
-      setMine(m)
-    } catch (e) {
-      toast.error(getErrorMessage(e))
-    }
-  }, [userId, toast])
+  /** Оптимистичное обновление списка навыков в кэше */
+  const setMine = (fn: (list: DeveloperSkillWithSkill[] | null) => DeveloperSkillWithSkill[] | null) =>
+    queryClient.setQueryData<DeveloperSkillWithSkill[]>(mineKey, (old) => fn(old ?? null) ?? undefined)
 
-  useEffect(() => {
-    void load()
-  }, [load])
+  const load = useCallback(
+    () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: mineKey }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.skillCatalog() }),
+      ]),
+    [queryClient, mineKey],
+  )
 
   const {
     register,
@@ -197,7 +207,9 @@ export function SkillsStep() {
         <h3 className="mb-3 text-[15px] font-semibold">
           Мои навыки {mine && mine.length > 0 && <span className="text-muted">· {mine.length}</span>}
         </h3>
-        {!mine ? (
+        {mineQuery.isError ? (
+          <ErrorState description={getErrorMessage(mineQuery.error)} onRetry={() => mineQuery.refetch()} />
+        ) : !mine ? (
           <Spinner />
         ) : mine.length === 0 ? (
           <EmptyState title="Навыки ещё не добавлены" description="Добавьте хотя бы один навык — это обязательное поле профиля." />

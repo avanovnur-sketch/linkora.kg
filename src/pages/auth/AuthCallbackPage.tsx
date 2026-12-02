@@ -17,20 +17,21 @@ export default function AuthCallbackPage() {
   const { t } = useI18n()
   const [params] = useSearchParams()
   const navigate = useNavigate()
-  const [error, setError] = useState<string | null>(null)
-  const handled = useRef(false)
-
-  useEffect(() => {
-    if (handled.current) return
-    handled.current = true
-
+  // Ошибку от провайдера (в query или hash) читаем один раз при открытии страницы
+  const [urlError] = useState<string | null>(() => {
     const hash = new URLSearchParams(window.location.hash.slice(1))
     const errDesc = params.get('error_description') ?? hash.get('error_description')
     const errCode = params.get('error_code') ?? hash.get('error_code')
-    if (errDesc || errCode) {
-      setError(getErrorMessage(errCode === 'otp_expired' ? 'otp_expired' : errDesc, t.auth.callback.failed))
-      return
-    }
+    if (!errDesc && !errCode) return null
+    return getErrorMessage(errCode === 'otp_expired' ? 'otp_expired' : errDesc, t.auth.callback.failed)
+  })
+  const [timeoutError, setTimeoutError] = useState<string | null>(null)
+  const error = urlError ?? timeoutError
+  const handled = useRef(false)
+
+  useEffect(() => {
+    if (handled.current || urlError) return
+    handled.current = true
 
     const next = params.get('next')
     let finished = false
@@ -56,14 +57,14 @@ export default function AuthCallbackPage() {
     void finish()
 
     const timeout = setTimeout(() => {
-      if (!finished) setError('Ссылка недействительна или устарела. Попробуйте войти снова.')
+      if (!finished) setTimeoutError('Ссылка недействительна или устарела. Попробуйте войти снова.')
     }, 12000)
 
     return () => {
       sub.subscription.unsubscribe()
       clearTimeout(timeout)
     }
-  }, [navigate, params, t])
+  }, [navigate, params, urlError])
 
   return (
     <AuthLayout title={error ? t.auth.callback.failed : t.auth.callback.processing}>

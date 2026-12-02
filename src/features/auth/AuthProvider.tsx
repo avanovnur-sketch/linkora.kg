@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
+import { queryClient } from '@/lib/queryClient'
 import { supabase } from '@/lib/supabase'
 import { authService } from '@/services/auth.service'
 import { profileService } from '@/services/profile.service'
@@ -65,6 +66,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(next)
       if (event === 'PASSWORD_RECOVERY') setPasswordRecovery(true)
       if (event === 'SIGNED_OUT') {
+        // личные данные не должны оставаться в кэше после выхода
+        queryClient.clear()
         setPasswordRecovery(false)
         setProfile(null)
         setRoles([])

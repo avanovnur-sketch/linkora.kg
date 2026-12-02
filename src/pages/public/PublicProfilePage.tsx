@@ -1,4 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router'
 import {
   Award,
@@ -23,13 +24,16 @@ import {
 } from 'lucide-react'
 import { BrandIcon, type Brand } from '@/components/ui/BrandIcon'
 import { Button } from '@/components/ui/Button'
-import { Avatar, Badge, Card, EmptyState, Spinner } from '@/components/ui/display'
+import { ErrorState } from '@/components/ui/ErrorState'
+import { Avatar, Badge, Card, EmptyState } from '@/components/ui/display'
+import { PageSkeleton } from '@/components/ui/Skeleton'
 import { LINK_KEYS, type LinkKey } from '@/constants/options'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { LinkIcon } from '@/features/developer-profile/steps/LinksStep'
 import { useI18n } from '@/i18n'
 import { getErrorMessage } from '@/lib/errors'
+import { queryKeys } from '@/lib/queryKeys'
 import { profileService } from '@/services/profile.service'
 import type { PublicProfile } from '@/types/public-profile'
 import { formatDate, formatMoney, formatMonthYear, formatPeriod } from '@/utils/format'
@@ -39,31 +43,24 @@ type Loaded = Extract<PublicProfile, { restricted: false }>
 export default function PublicProfilePage() {
   const { username = '' } = useParams()
   const { session } = useAuth()
-  const [state, setState] = useState<{ status: 'loading' } | { status: 'error'; message: string } | { status: 'done'; data: PublicProfile | null }>({
-    status: 'loading',
+  // Видимость зависит от зрителя, поэтому id зрителя входит в ключ кэша
+  const viewerId = session?.user.id ?? null
+  const query = useQuery({
+    queryKey: queryKeys.publicProfile(username.toLowerCase(), viewerId),
+    queryFn: () => profileService.getPublicProfile(username.toLowerCase()),
   })
-
-  useEffect(() => {
-    let cancelled = false
-    setState({ status: 'loading' })
-    profileService
-      .getPublicProfile(username.toLowerCase())
-      .then((data) => !cancelled && setState({ status: 'done', data }))
-      .catch((e) => !cancelled && setState({ status: 'error', message: getErrorMessage(e) }))
-    return () => {
-      cancelled = true
-    }
-    // при входе/выходе перезапрашиваем — видимость зависит от зрителя
-  }, [username, session?.user.id])
+  const state = query.isPending
+    ? ({ status: 'loading' } as const)
+    : query.isError
+      ? ({ status: 'error', message: getErrorMessage(query.error) } as const)
+      : ({ status: 'done', data: query.data ?? null } as const)
 
   return (
     <div>
         {state.status === 'loading' && (
-          <div className="grid min-h-[40vh] place-items-center">
-            <Spinner />
-          </div>
+          <PageSkeleton cards={2} />
         )}
-        {state.status === 'error' && <EmptyState title="Не удалось загрузить профиль" description={state.message} />}
+        {state.status === 'error' && <ErrorState title="Не удалось загрузить профиль" description={state.message} onRetry={() => query.refetch()} />}
         {state.status === 'done' && !state.data && (
           <EmptyState icon={<Lock className="size-5" />} title="Профиль не найден" description="Пользователь не существует или скрыл свой профиль." />
         )}

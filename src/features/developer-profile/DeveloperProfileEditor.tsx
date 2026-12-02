@@ -1,12 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { Check } from 'lucide-react'
-import { Alert, Card, ProgressBar, Spinner } from '@/components/ui/display'
+import { Card, ProgressBar, Spinner } from '@/components/ui/display'
+import { ErrorState } from '@/components/ui/ErrorState'
 import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { useI18n } from '@/i18n'
 import { cn } from '@/lib/cn'
 import { getErrorMessage } from '@/lib/errors'
+import { queryKeys } from '@/lib/queryKeys'
 import { developerService } from '@/services/developer.service'
 import type { DeveloperProfileRow } from '@/types/database'
 import { DevWizardContext, type StepContext, type WizardMode } from './context'
@@ -18,24 +21,17 @@ export function DeveloperProfileEditor({ mode, basePath }: { mode: WizardMode; b
   const params = useParams()
   const navigate = useNavigate()
   const toast = useToast()
-  const [dev, setDev] = useState<DeveloperProfileRow | null>(null)
-  const [loadError, setLoadError] = useState<string | null>(null)
 
   const userId = user!.id
   const stepParam = Number(params.step)
   const step = Number.isInteger(stepParam) && stepParam >= 1 && stepParam <= TOTAL_STEPS ? stepParam : null
 
-  const loadDev = useCallback(async () => {
-    try {
-      setDev(await developerService.getProfile(userId))
-    } catch (e) {
-      setLoadError(getErrorMessage(e))
-    }
-  }, [userId])
-
-  useEffect(() => {
-    void loadDev()
-  }, [loadDev])
+  const queryClient = useQueryClient()
+  const devKey = useMemo(() => queryKeys.developerProfile(userId), [userId])
+  const devQuery = useQuery({ queryKey: devKey, queryFn: () => developerService.getProfile(userId) })
+  const dev = devQuery.data ?? null
+  const setDev = useCallback((row: DeveloperProfileRow | null) => queryClient.setQueryData(devKey, row), [queryClient, devKey])
+  const loadDev = useCallback(() => queryClient.invalidateQueries({ queryKey: devKey }), [queryClient, devKey])
 
   const goTo = useCallback(
     (s: number) => {
@@ -69,9 +65,9 @@ export function DeveloperProfileEditor({ mode, basePath }: { mode: WizardMode; b
       },
       goTo,
     }
-  }, [dev, profile, step, mode, userId, loadDev, refreshProfile, goTo, toast, t])
+  }, [dev, profile, step, mode, userId, loadDev, setDev, refreshProfile, goTo, toast, t])
 
-  if (loadError) return <Alert tone="danger">{loadError}</Alert>
+  if (devQuery.isError) return <ErrorState description={getErrorMessage(devQuery.error)} onRetry={() => devQuery.refetch()} />
   if (!dev || !profile) {
     return (
       <div className="grid min-h-[50vh] place-items-center">

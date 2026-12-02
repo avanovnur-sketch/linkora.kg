@@ -1,11 +1,15 @@
-import { useCallback, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { useCallback, useMemo, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
-import { EmptyState, Spinner } from '@/components/ui/display'
+import { EmptyState } from '@/components/ui/display'
+import { ErrorState } from '@/components/ui/ErrorState'
+import { SkeletonCard } from '@/components/ui/Skeleton'
 import { Modal } from '@/components/ui/Modal'
 import { useConfirm } from '@/components/feedback/ConfirmDialog'
 import { useToast } from '@/components/ui/Toast'
 import { getErrorMessage } from '@/lib/errors'
+import { queryKeys } from '@/lib/queryKeys'
 import { developerService } from '@/services/developer.service'
 import type { Database } from '@/types/database'
 
@@ -37,7 +41,6 @@ export function CrudSection<T extends CrudTable>({
   emptyIcon,
   Form,
   renderItem,
-  onChange,
   modalSize = 'md',
 }: {
   table: T
@@ -49,37 +52,23 @@ export function CrudSection<T extends CrudTable>({
   emptyIcon?: ReactNode
   Form: ComponentType<CrudFormProps<T>>
   renderItem: (item: Row<T>) => ReactNode
-  onChange?: (items: Row<T>[]) => void
   modalSize?: 'sm' | 'md' | 'lg'
 }) {
   const toast = useToast()
   const confirm = useConfirm()
   const cancelRef = useRef<(() => void) | null>(null)
-  const [items, setItems] = useState<Row<T>[] | null>(null)
   const [editing, setEditing] = useState<Row<T> | null | 'new'>(null)
   const [pending, setPending] = useState(false)
-  const onChangeRef = useRef(onChange)
-  useEffect(() => {
-    onChangeRef.current = onChange
-  }, [onChange])
+  const queryClient = useQueryClient()
+  const listKey = useMemo(() => queryKeys.developerSection(table, userId), [table, userId])
+  const listQuery = useQuery({ queryKey: listKey, queryFn: () => developerService.list(table, userId) })
+  const items = listQuery.data ?? null
 
   const registerCancel = useCallback((fn: (() => void) | null) => {
     cancelRef.current = fn
   }, [])
 
-  const load = useCallback(async () => {
-    try {
-      const list = await developerService.list(table, userId)
-      setItems(list)
-      onChangeRef.current?.(list)
-    } catch (e) {
-      toast.error(getErrorMessage(e))
-    }
-  }, [table, userId, toast])
-
-  useEffect(() => {
-    void load()
-  }, [load])
+  const load = useCallback(() => queryClient.invalidateQueries({ queryKey: listKey }), [queryClient, listKey])
 
   const submit = async (payload: CrudPayload<T>) => {
     if (pending) return
@@ -129,8 +118,10 @@ export function CrudSection<T extends CrudTable>({
         </div>
       )}
 
-      {!items ? (
-        <Spinner />
+      {listQuery.isError ? (
+        <ErrorState description={getErrorMessage(listQuery.error)} onRetry={() => listQuery.refetch()} />
+      ) : !items ? (
+        <SkeletonCard />
       ) : items.length === 0 ? (
         <EmptyState
           icon={emptyIcon}
