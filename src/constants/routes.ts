@@ -9,15 +9,29 @@ export const ROUTES = {
   onboarding: '/onboarding',
   onboardingDeveloper: '/onboarding/developer',
   onboardingCompany: '/onboarding/company',
+
+  // Кабинет
   dashboard: '/dashboard',
-  dashboardProfile: '/dashboard/profile',
-  dashboardPortfolio: '/dashboard/portfolio',
-  dashboardProjects: '/dashboard/projects',
-  dashboardServices: '/dashboard/services',
-  dashboardCompany: '/dashboard/company',
   dashboardAccount: '/dashboard/account',
   dashboardConnections: '/dashboard/connections',
   dashboardPrivacy: '/dashboard/privacy',
+
+  // Разработчик
+  developerProfile: '/developer/profile',
+  developerPortfolio: '/developer/portfolio',
+
+  // Компания / клиент
+  companyProfile: '/company/profile',
+
+  // Разделы платформы
+  jobs: '/jobs',
+  projects: '/projects',
+  services: '/services',
+  courses: '/courses',
+  community: '/community',
+  messages: '/messages',
+  admin: '/admin',
+
   publicProfile: (username: string) => `/u/${encodeURIComponent(username)}`,
   terms: '/terms',
   privacyPolicy: '/privacy-policy',

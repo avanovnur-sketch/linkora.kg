@@ -21,8 +21,6 @@ import {
   Trophy,
   Wallet,
 } from 'lucide-react'
-import { Logo } from '@/components/layout/Logo'
-import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { BrandIcon, type Brand } from '@/components/ui/BrandIcon'
 import { Button } from '@/components/ui/Button'
 import { Avatar, Badge, Card, EmptyState, Spinner } from '@/components/ui/display'
@@ -59,28 +57,7 @@ export default function PublicProfilePage() {
   }, [username, session?.user.id])
 
   return (
-    <div className="min-h-dvh">
-      <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-          <Logo />
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            {session ? (
-              <Link to={ROUTES.dashboard}>
-                <Button size="sm" variant="outline">
-                  Личный кабинет
-                </Button>
-              </Link>
-            ) : (
-              <Link to={`${ROUTES.login}?next=${encodeURIComponent(ROUTES.publicProfile(username))}`}>
-                <Button size="sm">Войти</Button>
-              </Link>
-            )}
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-10">
+    <div>
         {state.status === 'loading' && (
           <div className="grid min-h-[40vh] place-items-center">
             <Spinner />
@@ -109,7 +86,6 @@ export default function PublicProfilePage() {
           />
         )}
         {state.status === 'done' && state.data && !state.data.restricted && <ProfileView data={state.data} />}
-      </main>
     </div>
   )
 }
@@ -129,7 +105,7 @@ function ProfileView({ data }: { data: Loaded }) {
       {data.is_owner && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary-soft px-4 py-3 text-sm">
           <span>Так ваш профиль видят другие пользователи (с учётом ваших настроек приватности — вы видите всё).</span>
-          <Link to={isDev ? ROUTES.dashboardProfile : ROUTES.dashboardCompany} className="inline-flex items-center gap-1 font-medium text-primary">
+          <Link to={isDev ? ROUTES.developerProfile : ROUTES.companyProfile} className="inline-flex items-center gap-1 font-medium text-primary">
             <Pencil className="size-4" /> Редактировать
           </Link>
         </div>

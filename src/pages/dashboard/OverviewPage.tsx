@@ -143,11 +143,11 @@ export default function OverviewPage() {
                 value={data.connected ? `${data.connected}` : 'Нет'}
               />
               <QuickRow
-                to={isDev ? ROUTES.dashboardProfile : ROUTES.dashboardCompany}
+                to={isDev ? ROUTES.developerProfile : ROUTES.companyProfile}
                 Icon={isDev ? UserRound : Building2}
                 label={isDev ? 'Редактировать анкету' : 'Редактировать профиль'}
               />
-              {isDev && <QuickRow to={ROUTES.dashboardPortfolio} Icon={FolderKanban} label="Портфолио" />}
+              {isDev && <QuickRow to={ROUTES.developerPortfolio} Icon={FolderKanban} label="Портфолио" />}
             </ul>
           </Card>
         </div>
@@ -196,7 +196,7 @@ function CompletenessCard({ percent, items, isDev }: { percent: number; items: C
             {todo.slice(0, 5).map((i) => (
               <li key={i.key}>
                 <Link
-                  to={isDev ? `${ROUTES.dashboardProfile}/${i.step ?? 1}` : ROUTES.dashboardCompany}
+                  to={isDev ? `${ROUTES.developerProfile}/${i.step ?? 1}` : ROUTES.companyProfile}
                   className="group flex items-center justify-between rounded-lg px-3 py-2 text-sm hover:bg-surface-2"
                 >
                   <span>{i.label}</span>

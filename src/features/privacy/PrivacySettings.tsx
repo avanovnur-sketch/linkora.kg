@@ -140,7 +140,7 @@ export function PrivacySettings() {
         </span>
       </Alert>
 
-      <div className="sticky bottom-4 flex justify-end">
+      <div className="sticky bottom-[calc(var(--content-bottom)+1rem)] flex justify-end">
         <Button size="lg" onClick={save} loading={pending} disabled={!dirty} className="shadow-lg">
           Сохранить настройки
         </Button>

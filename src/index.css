@@ -70,8 +70,19 @@
 :root {
   --header-h: 4rem;
   --sidebar-main-w: 4.5rem;
-  --sidebar-section-w: 15rem;
+  --sidebar-section-w: 16.5rem;
   --mobile-nav-h: 4rem;
+  /* отступ снизу для закреплённых панелей (над мобильной навигацией) */
+  --content-bottom: 0px;
+}
+
+.app-shell {
+  --content-bottom: calc(var(--mobile-nav-h) + env(safe-area-inset-bottom));
+}
+@media (min-width: 64rem) {
+  .app-shell {
+    --content-bottom: 0px;
+  }
 }
 
 @utility z-header { z-index: 30; }

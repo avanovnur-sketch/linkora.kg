@@ -1,145 +1,107 @@
-import { lazy, Suspense, type ReactNode } from 'react'
-import { createBrowserRouter, Link, Outlet } from 'react-router'
-import { AppShell } from '@/components/layout/AppShell'
-import { GuestOnly, OnboardingOnly, RequireAuth, RequireOnboarded } from '@/components/routing/guards'
-import { Button } from '@/components/ui/Button'
-import { EmptyState, FullPageSpinner } from '@/components/ui/display'
+import { Suspense, type ReactNode } from 'react'
+import { createBrowserRouter, Navigate, Outlet } from 'react-router'
+import { RouteErrorPage } from '@/components/feedback/RouteErrorPage'
+import { GlobalLayout } from '@/components/layout/GlobalLayout'
+import { GuestOnly, OnboardingOnly, RequireAuth, RequireOnboarded, RequireRole } from '@/components/routing/guards'
+import { FullPageSpinner } from '@/components/ui/display'
 import { ROUTES } from '@/constants/routes'
-import { ConnectedAccounts } from '@/features/connected-accounts/ConnectedAccounts'
-import { PrivacySettings } from '@/features/privacy/PrivacySettings'
-import { PageHeader } from '@/components/ui/display'
+import * as P from '@/routes/lazyPages'
 
-const HomePage = lazy(() => import('@/pages/HomePage'))
-const LoginPage = lazy(() => import('@/pages/auth/LoginPage'))
-const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'))
-const CheckEmailPage = lazy(() => import('@/pages/auth/CheckEmailPage'))
-const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'))
-const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage'))
-const AuthCallbackPage = lazy(() => import('@/pages/auth/AuthCallbackPage'))
-const AccountTypePage = lazy(() => import('@/pages/onboarding/AccountTypePage'))
-const DeveloperOnboardingPage = lazy(() => import('@/pages/onboarding/DeveloperOnboardingPage'))
-const CompanyOnboardingPage = lazy(() => import('@/pages/onboarding/CompanyOnboardingPage'))
-const OverviewPage = lazy(() => import('@/pages/dashboard/OverviewPage'))
-const AccountSettingsPage = lazy(() => import('@/pages/dashboard/AccountSettingsPage'))
-const PublicProfilePage = lazy(() => import('@/pages/public/PublicProfilePage'))
-const DeveloperProfilePage = lazy(() => import('@/pages/dashboard/simplePages').then((m) => ({ default: m.DeveloperProfilePage })))
-const PortfolioPage = lazy(() => import('@/pages/dashboard/simplePages').then((m) => ({ default: m.PortfolioPage })))
-const CompanyProfilePage = lazy(() => import('@/pages/dashboard/simplePages').then((m) => ({ default: m.CompanyProfilePage })))
-const ComingSoonPage = lazy(() => import('@/pages/dashboard/simplePages').then((m) => ({ default: m.ComingSoonPage })))
-const TermsPage = lazy(() => import('@/pages/legal/LegalPages').then((m) => ({ default: m.TermsPage })))
-const PrivacyPolicyPage = lazy(() => import('@/pages/legal/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage })))
-
-const s = (node: ReactNode) => <Suspense fallback={<FullPageSpinner />}>{node}</Suspense>
-
-function NotFound() {
-  return (
-    <div className="grid min-h-dvh place-items-center px-4">
-      <EmptyState
-        title="Страница не найдена"
-        description="Возможно, ссылка устарела или была введена с ошибкой."
-        action={
-          <Link to={ROUTES.home}>
-            <Button size="sm">На главную</Button>
-          </Link>
-        }
-      />
-    </div>
-  )
-}
+/** Страницы без общей оболочки (вход, онбординг) — со своим индикатором загрузки */
+const standalone = (node: ReactNode) => <Suspense fallback={<FullPageSpinner />}>{node}</Suspense>
 
 export const router = createBrowserRouter([
-  { path: ROUTES.home, element: s(<HomePage />) },
-  { path: ROUTES.terms, element: s(<TermsPage />) },
-  { path: ROUTES.privacyPolicy, element: s(<PrivacyPolicyPage />) },
-  { path: '/u/:username', element: s(<PublicProfilePage />) },
-  { path: ROUTES.authCallback, element: s(<AuthCallbackPage />) },
-  { path: ROUTES.checkEmail, element: s(<CheckEmailPage />) },
-  { path: ROUTES.resetPassword, element: s(<ResetPasswordPage />) },
-
-  // Только для гостей
   {
-    element: <GuestOnly />,
+    errorElement: <RouteErrorPage />,
     children: [
-      { path: ROUTES.login, element: s(<LoginPage />) },
-      { path: ROUTES.register, element: s(<RegisterPage />) },
-      { path: ROUTES.forgotPassword, element: s(<ForgotPasswordPage />) },
-    ],
-  },
-
-  // Защищённые маршруты
-  {
-    element: <RequireAuth />,
-    children: [
+      // Вход и регистрация — без общей оболочки
+      { path: ROUTES.authCallback, element: standalone(<P.AuthCallbackPage />) },
+      { path: ROUTES.checkEmail, element: standalone(<P.CheckEmailPage />) },
+      { path: ROUTES.resetPassword, element: standalone(<P.ResetPasswordPage />) },
       {
-        element: <OnboardingOnly />,
-        children: [{ path: ROUTES.onboarding, element: s(<AccountTypePage />) }],
-      },
-      {
-        element: <OnboardingOnly type="developer" />,
-        children: [{ path: `${ROUTES.onboardingDeveloper}/:step?`, element: s(<DeveloperOnboardingPage />) }],
-      },
-      {
-        element: <OnboardingOnly type="company" />,
-        children: [{ path: ROUTES.onboardingCompany, element: s(<CompanyOnboardingPage />) }],
-      },
-      {
-        element: <RequireOnboarded />,
+        element: <GuestOnly />,
         children: [
+          { path: ROUTES.login, element: standalone(<P.LoginPage />) },
+          { path: ROUTES.register, element: standalone(<P.RegisterPage />) },
+          { path: ROUTES.forgotPassword, element: standalone(<P.ForgotPasswordPage />) },
+        ],
+      },
+
+      // Онбординг — без общей оболочки
+      {
+        element: <RequireAuth />,
+        children: [
+          { element: <OnboardingOnly />, children: [{ path: ROUTES.onboarding, element: standalone(<P.AccountTypePage />) }] },
           {
-            element: <AppShell />,
+            element: <OnboardingOnly type="developer" />,
+            children: [{ path: `${ROUTES.onboardingDeveloper}/:step?`, element: standalone(<P.DeveloperOnboardingPage />) }],
+          },
+          {
+            element: <OnboardingOnly type="company" />,
+            children: [{ path: ROUTES.onboardingCompany, element: standalone(<P.CompanyOnboardingPage />) }],
+          },
+        ],
+      },
+
+      // Всё остальное — в общей оболочке (шапка, панели разделов, мобильная навигация)
+      {
+        element: <GlobalLayout />,
+        children: [
+          { path: ROUTES.home, element: <P.HomePage /> },
+          { path: ROUTES.jobs, element: <P.JobsPage /> },
+          { path: ROUTES.projects, element: <P.ProjectsPage /> },
+          { path: ROUTES.services, element: <P.ServicesPage /> },
+          { path: ROUTES.courses, element: <P.CoursesPage /> },
+          { path: ROUTES.community, element: <P.CommunityPage /> },
+          { path: '/u/:username', element: <P.PublicProfilePage /> },
+          { path: ROUTES.terms, element: <P.TermsPage /> },
+          { path: ROUTES.privacyPolicy, element: <P.PrivacyPolicyPage /> },
+
+          {
+            element: <RequireAuth />,
             children: [
-              { path: ROUTES.dashboard, element: s(<OverviewPage />) },
-              { path: ROUTES.dashboardAccount, element: s(<AccountSettingsPage />) },
+              { path: ROUTES.messages, element: <P.MessagesPage /> },
               {
-                path: ROUTES.dashboardConnections,
-                element: (
-                  <>
-                    <PageHeader title="Подключённые аккаунты" description="Внешние профессиональные сервисы, связанные с вашим профилем." />
-                    <ConnectedAccounts />
-                  </>
-                ),
-              },
-              {
-                path: ROUTES.dashboardPrivacy,
-                element: (
-                  <>
-                    <PageHeader title="Настройки приватности" description="Кто и что видит в вашем профиле. Ограничения применяются на сервере." />
-                    <PrivacySettings />
-                  </>
-                ),
-              },
-              {
-                element: (
-                  <RequireOnboarded type="developer">
-                    <Outlet />
-                  </RequireOnboarded>
-                ),
+                element: <RequireOnboarded />,
                 children: [
-                  { path: `${ROUTES.dashboardProfile}/:step?`, element: s(<DeveloperProfilePage />) },
-                  { path: ROUTES.dashboardPortfolio, element: s(<PortfolioPage />) },
+                  { path: ROUTES.dashboard, element: <P.OverviewPage /> },
+                  { path: ROUTES.dashboardAccount, element: <P.AccountSettingsPage /> },
+                  { path: ROUTES.dashboardConnections, element: <P.ConnectionsPage /> },
+                  { path: ROUTES.dashboardPrivacy, element: <P.PrivacyPage /> },
                   {
-                    path: ROUTES.dashboardProjects,
-                    element: s(<ComingSoonPage title="Мои проекты" description="Управление проектами и их продажа появятся на следующих этапах." />),
+                    element: <RequireOnboarded type="developer" />,
+                    children: [
+                      { path: `${ROUTES.developerProfile}/:step?`, element: <P.DeveloperProfilePage /> },
+                      { path: ROUTES.developerPortfolio, element: <P.PortfolioPage /> },
+                    ],
                   },
                   {
-                    path: ROUTES.dashboardServices,
-                    element: s(<ComingSoonPage title="Мои услуги" description="Каталог ваших услуг для клиентов появится на следующих этапах." />),
+                    element: <RequireOnboarded type="company" />,
+                    children: [{ path: ROUTES.companyProfile, element: <P.CompanyProfilePage /> }],
                   },
                 ],
               },
               {
                 element: (
-                  <RequireOnboarded type="company">
+                  <RequireRole role="admin">
                     <Outlet />
-                  </RequireOnboarded>
+                  </RequireRole>
                 ),
-                children: [{ path: ROUTES.dashboardCompany, element: s(<CompanyProfilePage />) }],
+                children: [{ path: ROUTES.admin, element: <P.AdminPage /> }],
               },
             ],
           },
+
+          // Старые адреса кабинета → новые разделы
+          { path: '/dashboard/profile/:step?', element: <Navigate to={ROUTES.developerProfile} replace /> },
+          { path: '/dashboard/portfolio', element: <Navigate to={ROUTES.developerPortfolio} replace /> },
+          { path: '/dashboard/company', element: <Navigate to={ROUTES.companyProfile} replace /> },
+          { path: '/developer', element: <Navigate to={ROUTES.developerProfile} replace /> },
+          { path: '/company', element: <Navigate to={ROUTES.companyProfile} replace /> },
+
+          { path: '*', element: <P.NotFoundPage /> },
         ],
       },
     ],
   },
-  { path: '*', element: <NotFound /> },
 ])

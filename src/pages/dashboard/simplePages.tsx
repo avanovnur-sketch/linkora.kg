@@ -1,5 +1,4 @@
-import { Construction } from 'lucide-react'
-import { EmptyState, PageHeader } from '@/components/ui/display'
+import { PageHeader } from '@/components/ui/display'
 import { useToast } from '@/components/ui/Toast'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -11,7 +10,7 @@ export function DeveloperProfilePage() {
   return (
     <>
       <PageHeader title="Мой профиль" description="Редактируйте любой раздел анкеты — изменения сохраняются сразу." />
-      <DeveloperProfileEditor mode="edit" basePath={ROUTES.dashboardProfile} />
+      <DeveloperProfileEditor mode="edit" basePath={ROUTES.developerProfile} />
     </>
   )
 }
@@ -32,15 +31,6 @@ export function CompanyProfilePage() {
     <>
       <PageHeader title="Профиль компании" description="Информация, которую увидят специалисты на платформе." />
       <CompanyProfileForm submitLabel="Сохранить изменения" onSaved={() => toast.success('Изменения сохранены')} />
-    </>
-  )
-}
-
-export function ComingSoonPage({ title, description }: { title: string; description: string }) {
-  return (
-    <>
-      <PageHeader title={title} />
-      <EmptyState icon={<Construction className="size-5" />} title="Раздел появится на следующем этапе" description={description} />
     </>
   )
 }

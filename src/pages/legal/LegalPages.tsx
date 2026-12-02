@@ -1,18 +1,11 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Logo } from '@/components/layout/Logo'
-import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { Alert } from '@/components/ui/display'
 import { ROUTES } from '@/constants/routes'
 
 function LegalLayout({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="min-h-dvh">
-      <header className="mx-auto flex h-16 max-w-3xl items-center justify-between px-4 sm:px-6">
-        <Logo />
-        <ThemeToggle />
-      </header>
-      <main className="mx-auto max-w-3xl px-4 pb-20 pt-6 sm:px-6">
+    <article className="mx-auto max-w-3xl">
         <h1 className="text-3xl font-extrabold">{title}</h1>
         <Alert tone="warning" className="mt-5">
           Черновик документа. Перед запуском платформы текст необходимо согласовать с юристом.
@@ -23,8 +16,7 @@ function LegalLayout({ title, children }: { title: string; children: ReactNode }
         <Link to={ROUTES.register} className="mt-10 inline-block text-sm font-medium text-primary hover:underline">
           ← Вернуться к регистрации
         </Link>
-      </main>
-    </div>
+    </article>
   )
 }
 

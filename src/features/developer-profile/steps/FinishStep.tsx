@@ -120,7 +120,7 @@ export function FinishStep() {
         </ul>
       </div>
 
-      <div className="sticky bottom-0 z-10 -mx-5 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface/95 px-5 py-3.5 backdrop-blur sm:-mx-7 sm:px-7">
+      <div className="sticky bottom-[var(--content-bottom)] z-10 -mx-5 flex flex-wrap items-center justify-between gap-2 border-t border-border bg-surface/95 px-5 py-3.5 backdrop-blur sm:-mx-7 sm:px-7">
         <Button variant="ghost" onClick={() => goTo(9)}>
           <ArrowLeft className="size-4" /> {t.common.back}
         </Button>
