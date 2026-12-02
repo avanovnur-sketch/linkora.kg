@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ExternalLink, FolderKanban, Tag } from 'lucide-react'
@@ -18,7 +18,7 @@ import { CrudSection, FormFooter, type CrudFormProps, type CrudPayload } from '.
 import { StepActions } from '../StepActions'
 
 function makeProjectForm(userId: string) {
-  return function ProjectForm({ initial, pending, onSubmit, onCancel }: CrudFormProps<'portfolio_projects'>) {
+  return function ProjectForm({ initial, pending, onSubmit, onCancel, registerCancel }: CrudFormProps<'portfolio_projects'>) {
     const { t } = useI18n()
     const [screens, setScreens] = useState<string[]>(initial?.screenshots ?? [])
     const garbage = useFileGarbage('portfolio', userId, initial?.screenshots ?? [])
@@ -51,6 +51,15 @@ function makeProjectForm(userId: string) {
       garbage.onCancel(screens)
       onCancel()
     }
+    // Закрытие окна крестиком тоже должно удалить несохранённые скриншоты
+    const cancelLatest = useRef(cancel)
+    useEffect(() => {
+      cancelLatest.current = cancel
+    })
+    useEffect(() => {
+      registerCancel?.(() => cancelLatest.current())
+      return () => registerCancel?.(null)
+    }, [registerCancel])
 
     return (
       <form

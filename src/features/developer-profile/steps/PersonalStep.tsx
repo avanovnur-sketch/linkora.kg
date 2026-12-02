@@ -43,7 +43,7 @@ export function PersonalStep() {
   const { profile, dev, userId, reload, complete } = useStep()
   const toast = useToast()
   const { run, pending } = useSubmitLock()
-  const timezones = useMemo(getTimezones, [])
+  const timezones = useMemo(() => getTimezones(), [])
 
   const {
     register,

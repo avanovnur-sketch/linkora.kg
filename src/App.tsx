@@ -1,4 +1,5 @@
 import { RouterProvider } from 'react-router'
+import { ConfirmProvider } from '@/components/feedback/ConfirmDialog'
 import { ToastProvider } from '@/components/ui/Toast'
 import { AuthProvider } from '@/features/auth/AuthProvider'
 import { ThemeProvider } from '@/features/theme/ThemeProvider'
@@ -10,9 +11,11 @@ export default function App() {
     <I18nProvider>
       <ThemeProvider>
         <ToastProvider>
-          <AuthProvider>
-            <RouterProvider router={router} />
-          </AuthProvider>
+          <ConfirmProvider>
+            <AuthProvider>
+              <RouterProvider router={router} />
+            </AuthProvider>
+          </ConfirmProvider>
         </ToastProvider>
       </ThemeProvider>
     </I18nProvider>

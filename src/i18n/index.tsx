@@ -6,9 +6,8 @@ import { ru, type Dictionary } from './locales/ru'
  * Минимальная i18n-архитектура без внешних зависимостей.
  * Чтобы добавить кыргызский или английский:
  *   1. создайте src/i18n/locales/ky.ts (или en.ts) с объектом типа Dictionary;
- *   2. добавьте его в DICTIONARIES ниже и в SUPPORTED_LOCALES.
+ *   2. добавьте его в DICTIONARIES ниже.
  */
-export const SUPPORTED_LOCALES = ['ru'] as const
 export type Locale = 'ru' | 'ky' | 'en'
 
 const DICTIONARIES: Partial<Record<Locale, Dictionary>> = { ru }

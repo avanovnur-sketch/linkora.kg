@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Award, ExternalLink, FileText, Trophy } from 'lucide-react'
@@ -16,7 +16,7 @@ import { CrudSection, FormFooter, type CrudFormProps, type CrudPayload } from '.
 import { StepActions } from '../StepActions'
 
 function makeCertificateForm(userId: string) {
-  return function CertificateForm({ initial, pending, onSubmit, onCancel }: CrudFormProps<'certificates'>) {
+  return function CertificateForm({ initial, pending, onSubmit, onCancel, registerCancel }: CrudFormProps<'certificates'>) {
     const [file, setFile] = useState<string | null>(initial?.file_url ?? null)
     const garbage = useFileGarbage('certificates', userId, initial?.file_url ? [initial.file_url] : [])
     const {
@@ -35,6 +35,18 @@ function makeCertificateForm(userId: string) {
       },
     })
     const files = file ? [file] : []
+    const cancel = () => {
+      garbage.onCancel(files)
+      onCancel()
+    }
+    const cancelLatest = useRef(cancel)
+    useEffect(() => {
+      cancelLatest.current = cancel
+    })
+    useEffect(() => {
+      registerCancel?.(() => cancelLatest.current())
+      return () => registerCancel?.(null)
+    }, [registerCancel])
     return (
       <form
         onSubmit={handleSubmit(async (v) => {
@@ -73,10 +85,7 @@ function makeCertificateForm(userId: string) {
         </Field>
         <FormFooter
           pending={pending}
-          onCancel={() => {
-            garbage.onCancel(files)
-            onCancel()
-          }}
+          onCancel={cancel}
         />
       </form>
     )

@@ -3,6 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { EmptyState, Spinner } from '@/components/ui/display'
 import { Modal } from '@/components/ui/Modal'
+import { useConfirm } from '@/components/feedback/ConfirmDialog'
 import { useToast } from '@/components/ui/Toast'
 import { getErrorMessage } from '@/lib/errors'
 import { developerService } from '@/services/developer.service'
@@ -18,6 +19,8 @@ export type CrudFormProps<T extends CrudTable> = {
   pending: boolean
   onSubmit: (payload: CrudPayload<T>) => Promise<void>
   onCancel: () => void
+  /** Форма может зарегистрировать свою отмену (например, удаление несохранённых файлов) — вызовется при закрытии окна крестиком */
+  registerCancel?: (fn: (() => void) | null) => void
 }
 
 /**
@@ -50,6 +53,8 @@ export function CrudSection<T extends CrudTable>({
   modalSize?: 'sm' | 'md' | 'lg'
 }) {
   const toast = useToast()
+  const confirm = useConfirm()
+  const cancelRef = useRef<(() => void) | null>(null)
   const [items, setItems] = useState<Row<T>[] | null>(null)
   const [editing, setEditing] = useState<Row<T> | null | 'new'>(null)
   const [pending, setPending] = useState(false)
@@ -57,6 +62,10 @@ export function CrudSection<T extends CrudTable>({
   useEffect(() => {
     onChangeRef.current = onChange
   }, [onChange])
+
+  const registerCancel = useCallback((fn: (() => void) | null) => {
+    cancelRef.current = fn
+  }, [])
 
   const load = useCallback(async () => {
     try {
@@ -81,6 +90,7 @@ export function CrudSection<T extends CrudTable>({
       } else {
         await developerService.insert(table, { ...payload, user_id: userId } as Tables[T]['Insert'])
       }
+      cancelRef.current = null
       setEditing(null)
       toast.success('Сохранено')
       await load()
@@ -93,7 +103,8 @@ export function CrudSection<T extends CrudTable>({
   }
 
   const remove = async (item: Row<T>) => {
-    if (!window.confirm('Удалить запись? Это действие нельзя отменить.')) return
+    const ok = await confirm({ title: 'Удалить запись?', description: 'Запись будет удалена без возможности восстановления.' })
+    if (!ok) return
     try {
       await developerService.remove(table, (item as { id: string }).id)
       await load()
@@ -151,7 +162,11 @@ export function CrudSection<T extends CrudTable>({
         </ul>
       )}
 
-      <Modal open={editing !== null} onClose={() => !pending && setEditing(null)} title={editing === 'new' ? addLabel : 'Редактирование'} size={modalSize}>
+      <Modal open={editing !== null} onClose={() => {
+          if (pending) return
+          if (cancelRef.current) cancelRef.current()
+          else setEditing(null)
+        }} title={editing === 'new' ? addLabel : 'Редактирование'} size={modalSize}>
         {editing !== null && (
           <Form
             key={editing === 'new' ? 'new' : (editing as { id: string }).id}
@@ -159,6 +174,7 @@ export function CrudSection<T extends CrudTable>({
             pending={pending}
             onSubmit={submit}
             onCancel={() => setEditing(null)}
+            registerCancel={registerCancel}
           />
         )}
       </Modal>
