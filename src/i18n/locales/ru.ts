@@ -5,8 +5,8 @@
  */
 export const ru = {
   app: {
-    name: 'DevPlatform',
-    tagline: 'Платформа для IT-специалистов, компаний и клиентов',
+    name: 'Linkora',
+    tagline: 'Работа, проекты, обучение и общение для IT и бизнеса',
   },
   common: {
     save: 'Сохранить',

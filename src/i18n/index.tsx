@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { storageKey } from '@/constants/brand'
 import { ru, type Dictionary } from './locales/ru'
 
 /**
@@ -23,13 +24,13 @@ const I18nContext = createContext<I18nContextValue | null>(null)
 
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>(() => {
-    const saved = localStorage.getItem('dp-locale') as Locale | null
+    const saved = localStorage.getItem(storageKey('locale')) as Locale | null
     return saved && DICTIONARIES[saved] ? saved : 'ru'
   })
 
   const setLocale = useCallback((l: Locale) => {
     if (!DICTIONARIES[l]) return
-    localStorage.setItem('dp-locale', l)
+    localStorage.setItem(storageKey('locale'), l)
     document.documentElement.lang = l
     setLocaleState(l)
   }, [])

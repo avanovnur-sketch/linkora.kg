@@ -1,4 +1,4 @@
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ExternalLink, GraduationCap } from 'lucide-react'
 import { Badge } from '@/components/ui/display'
@@ -17,7 +17,7 @@ function EducationForm({ initial, pending, onSubmit, onCancel }: CrudFormProps<'
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm<EducationInput, unknown, CrudPayload<'education'>>({
     resolver: zodResolver(educationSchema) as never,
@@ -33,7 +33,7 @@ function EducationForm({ initial, pending, onSubmit, onCancel }: CrudFormProps<'
       verification_url: initial?.verification_url ?? '',
     },
   })
-  const kind = watch('kind')
+  const kind = useWatch({ control, name: 'kind' })
   const isCourse = kind === 'online_course' || kind === 'it_school'
 
   return (

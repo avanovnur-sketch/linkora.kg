@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { storageKey } from '@/constants/brand'
 import type { Database } from '@/types/database'
 import { env } from './env'
 
@@ -12,6 +13,6 @@ export const supabase = createClient<Database>(env.supabaseUrl, env.supabaseKey,
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
-    storageKey: 'dp-auth',
+    storageKey: storageKey('auth'),
   },
 })

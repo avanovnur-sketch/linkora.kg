@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AtSign, CircleCheck, CircleX, LoaderCircle } from 'lucide-react'
 import { AvatarUpload } from '@/components/ui/ImageUpload'
@@ -14,7 +14,8 @@ import { personalSchema, type PersonalInput, type PersonalOutput } from '@/schem
 import { developerService } from '@/services/developer.service'
 import { profileService } from '@/services/profile.service'
 import { useStep } from '../context'
-import { StepActions, submitterWantsNext } from '../StepActions'
+import { StepActions } from '../StepActions'
+import { submitterWantsNext } from '../submitter'
 
 export function UsernameHint({ status }: { status: ReturnType<typeof useUsernameAvailability> }) {
   if (status === 'checking')
@@ -48,7 +49,6 @@ export function PersonalStep() {
     register,
     handleSubmit,
     control,
-    watch,
     setError,
     formState: { errors },
   } = useForm<PersonalInput, unknown, PersonalOutput>({
@@ -69,7 +69,8 @@ export function PersonalStep() {
     },
   })
 
-  const usernameStatus = useUsernameAvailability(watch('username') ?? '', profile.username)
+  const usernameValue = useWatch({ control, name: 'username' }) ?? ''
+  const usernameStatus = useUsernameAvailability(usernameValue, profile.username)
 
   const onSubmit = handleSubmit((v, e) =>
     run(async () => {

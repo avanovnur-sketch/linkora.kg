@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Briefcase } from 'lucide-react'
 import { Badge } from '@/components/ui/display'
@@ -23,7 +23,6 @@ function ExperienceForm({ initial, pending, onSubmit, onCancel }: CrudFormProps<
     register,
     handleSubmit,
     control,
-    watch,
     setValue,
     formState: { errors },
   } = useForm<ExperienceInput, unknown, CrudPayload<'work_experience'>>({
@@ -40,7 +39,7 @@ function ExperienceForm({ initial, pending, onSubmit, onCancel }: CrudFormProps<
       achievements: initial?.achievements ?? '',
     },
   })
-  const isCurrent = watch('is_current')
+  const isCurrent = useWatch({ control, name: 'is_current' })
 
   return (
     <form

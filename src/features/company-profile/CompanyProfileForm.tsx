@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AtSign, BadgeCheck } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -103,7 +103,7 @@ function CompanyFormInner({
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     setError,
     formState: { errors },
   } = useForm<CompanyInput, unknown, CompanyOutput>({
@@ -126,7 +126,8 @@ function CompanyFormInner({
       industry: company.industry ?? '',
     },
   })
-  const usernameStatus = useUsernameAvailability(watch('username') ?? '', profile?.username)
+  const usernameValue = useWatch({ control, name: 'username' }) ?? ''
+  const usernameStatus = useUsernameAvailability(usernameValue, profile?.username)
 
   const submit = handleSubmit((v) => {
     if (usernameStatus === 'taken') {

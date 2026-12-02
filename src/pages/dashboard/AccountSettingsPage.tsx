@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from 'react-router'
 import { LogOut, Trash2 } from 'lucide-react'
@@ -97,9 +97,10 @@ function PasswordCard() {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     formState: { errors },
   } = useForm<ResetPasswordValues>({ resolver: zodResolver(resetPasswordSchema), mode: 'onTouched' })
+  const passwordValue = useWatch({ control, name: 'password' }) ?? ''
 
   const onSubmit = handleSubmit((v) =>
     run(async () => {
@@ -126,9 +127,9 @@ function PasswordCard() {
         <Field label="Повторите пароль" htmlFor="new-password2" error={errors.passwordConfirm?.message}>
           <PasswordInput id="new-password2" autoComplete="new-password" {...register('passwordConfirm')} />
         </Field>
-        {watch('password') && (
+        {passwordValue && (
           <div className="sm:col-span-2">
-            <PasswordStrength password={watch('password')} />
+            <PasswordStrength password={passwordValue} />
           </div>
         )}
         <div className="sm:col-span-2">

@@ -102,23 +102,23 @@ begin
 
   if p.account_type = 'developer' then
     select * into d from public.developer_profiles where user_id = v_uid;
-    if coalesce(trim(p.first_name), '') = '' then missing := missing || 'first_name'; end if;
-    if coalesce(trim(p.last_name), '') = '' then missing := missing || 'last_name'; end if;
-    if coalesce(trim(p.display_name), '') = '' then missing := missing || 'display_name'; end if;
-    if p.username is null then missing := missing || 'username'; end if;
-    if coalesce(trim(p.country), '') = '' then missing := missing || 'country'; end if;
-    if coalesce(trim(d.headline), '') = '' then missing := missing || 'headline'; end if;
-    if coalesce(cardinality(d.specializations), 0) = 0 then missing := missing || 'specializations'; end if;
+    if coalesce(trim(p.first_name), '') = '' then missing := array_append(missing, 'first_name'); end if;
+    if coalesce(trim(p.last_name), '') = '' then missing := array_append(missing, 'last_name'); end if;
+    if coalesce(trim(p.display_name), '') = '' then missing := array_append(missing, 'display_name'); end if;
+    if p.username is null then missing := array_append(missing, 'username'); end if;
+    if coalesce(trim(p.country), '') = '' then missing := array_append(missing, 'country'); end if;
+    if coalesce(trim(d.headline), '') = '' then missing := array_append(missing, 'headline'); end if;
+    if coalesce(cardinality(d.specializations), 0) = 0 then missing := array_append(missing, 'specializations'); end if;
     if not exists (select 1 from public.developer_skills s where s.user_id = v_uid) then
-      missing := missing || 'skills';
+      missing := array_append(missing, 'skills');
     end if;
-    if coalesce(cardinality(d.work_statuses), 0) = 0 then missing := missing || 'work_statuses'; end if;
+    if coalesce(cardinality(d.work_statuses), 0) = 0 then missing := array_append(missing, 'work_statuses'); end if;
   else
     select * into c from public.company_profiles where user_id = v_uid;
-    if coalesce(trim(c.name), '') = '' then missing := missing || 'name'; end if;
-    if c.activity_type is null then missing := missing || 'activity_type'; end if;
-    if p.username is null then missing := missing || 'username'; end if;
-    if coalesce(trim(p.country), '') = '' then missing := missing || 'country'; end if;
+    if coalesce(trim(c.name), '') = '' then missing := array_append(missing, 'name'); end if;
+    if c.activity_type is null then missing := array_append(missing, 'activity_type'); end if;
+    if p.username is null then missing := array_append(missing, 'username'); end if;
+    if coalesce(trim(p.country), '') = '' then missing := array_append(missing, 'country'); end if;
   end if;
 
   return missing;

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router'
 import { AuthLayout } from '@/components/layout/AuthLayout'
@@ -27,9 +27,10 @@ export default function ResetPasswordPage() {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm<ResetPasswordValues>({ resolver: zodResolver(resetPasswordSchema), mode: 'onTouched' })
+  const passwordValue = useWatch({ control, name: 'password' }) ?? ''
 
   if (initializing) return <FullPageSpinner />
 
@@ -65,7 +66,7 @@ export default function ResetPasswordPage() {
         <Field label={t.auth.fields.newPassword} htmlFor="password" error={errors.password?.message}>
           <PasswordInput id="password" autoComplete="new-password" aria-invalid={!!errors.password} {...register('password')} />
         </Field>
-        {watch('password') && <PasswordStrength password={watch('password')} />}
+        {passwordValue && <PasswordStrength password={passwordValue} />}
         <Field label={t.auth.fields.passwordConfirm} htmlFor="passwordConfirm" error={errors.passwordConfirm?.message}>
           <PasswordInput id="passwordConfirm" autoComplete="new-password" aria-invalid={!!errors.passwordConfirm} {...register('passwordConfirm')} />
         </Field>

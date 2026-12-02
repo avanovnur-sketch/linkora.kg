@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Sparkles, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -44,7 +44,7 @@ export function SkillsStep() {
     register,
     handleSubmit,
     reset,
-    watch,
+    control,
     setValue,
     formState: { errors },
   } = useForm<SkillInput, unknown, SkillOutput>({
@@ -52,7 +52,7 @@ export function SkillsStep() {
     defaultValues: { name: '', category: 'other', level: 'intermediate', years_experience: '', wants_to_learn_more: false },
   })
 
-  const name = watch('name')
+  const name = useWatch({ control, name: 'name' })
   const mineIds = useMemo(() => new Set((mine ?? []).map((s) => s.skill_id)), [mine])
   const suggestions = useMemo(() => {
     const q = name.trim().toLowerCase()

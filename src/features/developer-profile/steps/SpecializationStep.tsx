@@ -1,4 +1,4 @@
-import { Controller, useForm } from 'react-hook-form'
+import { Controller, useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { OptionCards } from '@/components/ui/ChipGroup'
 import { Field, Input } from '@/components/ui/inputs'
@@ -10,7 +10,8 @@ import { getErrorMessage } from '@/lib/errors'
 import { specializationSchema, type SpecializationInput } from '@/schemas/developer'
 import { developerService } from '@/services/developer.service'
 import { useStep } from '../context'
-import { StepActions, submitterWantsNext } from '../StepActions'
+import { StepActions } from '../StepActions'
+import { submitterWantsNext } from '../submitter'
 
 export function SpecializationStep() {
   const { t } = useI18n()
@@ -22,7 +23,6 @@ export function SpecializationStep() {
     handleSubmit,
     control,
     register,
-    watch,
     formState: { errors },
   } = useForm<SpecializationInput, unknown, { specializations: Specialization[]; other_specialization: string | null }>({
     resolver: zodResolver(specializationSchema),
@@ -47,7 +47,7 @@ export function SpecializationStep() {
     }),
   )
 
-  const selected = watch('specializations')
+  const selected = useWatch({ control, name: 'specializations' })
 
   return (
     <>

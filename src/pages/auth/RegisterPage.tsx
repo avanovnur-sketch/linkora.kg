@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useForm } from 'react-hook-form'
+import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useNavigate } from 'react-router'
 import { AuthLayout } from '@/components/layout/AuthLayout'
@@ -24,7 +24,7 @@ export default function RegisterPage() {
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors },
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -32,7 +32,7 @@ export default function RegisterPage() {
     defaultValues: { firstName: '', lastName: '', email: '', password: '', passwordConfirm: '', acceptTerms: false },
   })
 
-  const password = watch('password')
+  const password = useWatch({ control, name: 'password' })
 
   const onSubmit = handleSubmit((values) =>
     run(async () => {

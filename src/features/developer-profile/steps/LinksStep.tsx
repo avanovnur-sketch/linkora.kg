@@ -11,7 +11,8 @@ import { getErrorMessage } from '@/lib/errors'
 import { linksSchema, type LinksInput } from '@/schemas/developer'
 import { developerService } from '@/services/developer.service'
 import { useStep } from '../context'
-import { StepActions, submitterWantsNext } from '../StepActions'
+import { StepActions } from '../StepActions'
+import { submitterWantsNext } from '../submitter'
 
 const BRANDS: Partial<Record<LinkKey, Brand>> = {
   github: 'github',

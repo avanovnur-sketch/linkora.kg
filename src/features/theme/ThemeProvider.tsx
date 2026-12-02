@@ -1,3 +1,4 @@
+import { storageKey } from '@/constants/brand'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 export type ThemePreference = 'light' | 'dark' | 'system'
@@ -9,7 +10,7 @@ type ThemeContextValue = {
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
-const STORAGE_KEY = 'dp-theme'
+const STORAGE_KEY = storageKey('theme')
 
 function systemDark() {
   return window.matchMedia('(prefers-color-scheme: dark)').matches

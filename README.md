@@ -1,4 +1,4 @@
-# DevPlatform — Этап 1
+# Linkora
 
 Регистрация, авторизация (email, Google, GitHub), подтверждение email, восстановление пароля, выбор типа аккаунта,
 анкета разработчика (10 шагов), профиль компании / клиента, личные кабинеты, подключённые аккаунты, настройки
@@ -70,7 +70,7 @@ select id, 'admin' from auth.users where email = 'admin@example.com';
 Проект: `https://supabase.com/dashboard/project/ydowndndoanbgtadkvrv`
 
 1. **URL Configuration**
-   * *Site URL*: адрес продакшена, например `https://devplatform.example.com` (для разработки — `http://localhost:5173`).
+   * *Site URL*: адрес продакшена, например `https://linkora.kg` (для разработки — `http://localhost:5173`).
    * *Redirect URLs* — добавьте:
      * `http://localhost:5173/auth/callback`
      * `http://localhost:5173/**`

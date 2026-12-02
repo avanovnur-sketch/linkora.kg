@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react'
+import { BRAND } from '@/constants/brand'
 import { BadgeCheck, Layers, ShieldCheck } from 'lucide-react'
 import { Logo } from './Logo'
 import { ThemeToggle } from './ThemeToggle'
+
+const YEAR = new Date().getFullYear()
 
 const POINTS = [
   { Icon: Layers, title: 'Единый профессиональный профиль', text: 'Навыки, опыт, образование и портфолио — в одном месте.' },
@@ -37,7 +40,7 @@ export function AuthLayout({ title, subtitle, children }: { title: ReactNode; su
             ))}
           </ul>
         </div>
-        <p className="relative text-[13px] text-subtle">© {new Date().getFullYear()} DevPlatform</p>
+        <p className="relative text-[13px] text-subtle">© {YEAR} {BRAND.name}</p>
       </aside>
 
       <main className="flex flex-col">
