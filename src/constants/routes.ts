@@ -25,6 +25,13 @@ export const ROUTES = {
 
   // Разделы платформы
   jobs: '/jobs',
+  jobDetail: (id: string) => `/jobs/${encodeURIComponent(id)}`,
+  jobEdit: (id: string) => `/jobs/${encodeURIComponent(id)}/edit`,
+  jobsNew: '/jobs/new',
+  jobsFavorites: '/jobs/favorites',
+  jobsApplications: '/jobs/applications',
+  jobsMy: '/jobs/my',
+  jobsCandidates: '/jobs/candidates',
   projects: '/projects',
   services: '/services',
   courses: '/courses',

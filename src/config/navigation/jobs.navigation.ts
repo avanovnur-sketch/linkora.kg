@@ -1,4 +1,4 @@
-import { Briefcase, ClipboardList, Heart, Send, UsersRound } from 'lucide-react'
+import { Briefcase, ClipboardList, Heart, Plus, Send, UsersRound } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import type { NavSection } from './types'
 
@@ -13,8 +13,8 @@ export const jobsNavigation: NavSection = {
       id: 'search',
       items: [
         { id: 'all', label: 'Все вакансии', to: ROUTES.jobs, icon: Briefcase, end: true },
-        { id: 'favorites', label: 'Избранное', icon: Heart, soon: 'Этап 4', auth: true },
-        { id: 'applications', label: 'Мои отклики', icon: Send, soon: 'Этап 4', auth: true },
+        { id: 'favorites', label: 'Избранное', to: ROUTES.jobsFavorites, icon: Heart, auth: true },
+        { id: 'applications', label: 'Мои отклики', to: ROUTES.jobsApplications, icon: Send, roles: ['developer'] },
       ],
     },
     {
@@ -22,8 +22,9 @@ export const jobsNavigation: NavSection = {
       label: 'Работодателю',
       roles: ['company'],
       items: [
-        { id: 'my', label: 'Мои вакансии', icon: ClipboardList, soon: 'Этап 4' },
-        { id: 'candidates', label: 'Кандидаты', icon: UsersRound, soon: 'Этап 4' },
+        { id: 'my', label: 'Мои вакансии', to: ROUTES.jobsMy, icon: ClipboardList },
+        { id: 'new', label: 'Разместить вакансию', to: ROUTES.jobsNew, icon: Plus },
+        { id: 'candidates', label: 'Кандидаты', to: ROUTES.jobsCandidates, icon: UsersRound },
       ],
     },
   ],

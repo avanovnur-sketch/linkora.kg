@@ -32,6 +32,10 @@ type Enums_ = {
   social_provider: 'google' | 'github' | 'gitlab' | 'telegram' | 'figma' | 'linkedin' | 'behance' | 'dribbble'
   theme_preference: 'light' | 'dark' | 'system'
   visibility_level: 'public' | 'registered' | 'verified_companies' | 'private'
+  job_status: 'draft' | 'published' | 'closed'
+  employment_type: 'full_time' | 'part_time' | 'contract' | 'internship' | 'freelance'
+  experience_level: 'no_experience' | 'junior' | 'middle' | 'senior' | 'lead'
+  application_status: 'new' | 'viewed' | 'interview' | 'offer' | 'hired' | 'rejected' | 'withdrawn'
 }
 
 /** Описание таблицы: Row — то, что читаем; Insert — обязательные поля + опциональные. */
@@ -224,6 +228,71 @@ export type UserPreferencesRow = {
   marketing_emails: boolean
 } & Timestamps
 
+export type JobRow = {
+  id: string
+  company_id: string
+  title: string
+  description: string
+  responsibilities: string | null
+  requirements: string | null
+  conditions: string | null
+  specialization: string | null
+  employment_type: Enums_['employment_type']
+  experience_level: Enums_['experience_level']
+  work_format: 'remote' | 'office' | 'hybrid'
+  country: string | null
+  city: string | null
+  salary_min: number | null
+  salary_max: number | null
+  salary_currency: string
+  skills: string[]
+  status: Enums_['job_status']
+  published_at: string | null
+  closed_at: string | null
+  applications_count: number
+  search: unknown
+} & Timestamps
+
+export type JobApplicationRow = {
+  id: string
+  job_id: string
+  applicant_id: string
+  cover_letter: string | null
+  contact: string | null
+  applicant_name: string
+  applicant_username: string | null
+  applicant_avatar_url: string | null
+  applicant_headline: string | null
+  status: Enums_['application_status']
+  employer_message: string | null
+  interview_at: string | null
+  interview_details: string | null
+  status_changed_at: string
+} & Timestamps
+
+export type JobFavoriteRow = {
+  user_id: string
+  job_id: string
+  created_at: string
+}
+
+type SearchJobsArgs = {
+  p_query?: string
+  p_specializations?: string[]
+  p_employment?: Enums_['employment_type'][]
+  p_experience?: Enums_['experience_level'][]
+  p_formats?: string[]
+  p_city?: string
+  p_salary_from?: number
+  p_currency?: string
+  p_skills?: string[]
+  p_company_username?: string
+  p_favorites_only?: boolean
+  p_sort?: 'new' | 'salary'
+  p_limit?: number
+  p_offset?: number
+}
+
 export type Database = {
   __InternalSupabase: { PostgrestVersion: '17.1' }
   public: {
@@ -242,6 +311,9 @@ export type Database = {
       social_accounts: Table<SocialAccountRow, 'user_id' | 'provider'>
       profile_visibility: Table<ProfileVisibilityRow, 'user_id'>
       user_preferences: Table<UserPreferencesRow, 'user_id'>
+      jobs: Table<JobRow, 'company_id' | 'title' | 'description'>
+      job_applications: Table<JobApplicationRow, 'job_id' | 'applicant_id' | 'applicant_name'>
+      job_favorites: Table<JobFavoriteRow, 'user_id' | 'job_id'>
     }
     Views: { [_ in never]: never }
     Functions: {
@@ -254,6 +326,21 @@ export type Database = {
       delete_my_account: { Args: never; Returns: undefined }
       has_role: { Args: { p_role: Enums_['app_role']; p_user_id: string }; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
+      search_jobs: { Args: SearchJobsArgs; Returns: Json }
+      get_job: { Args: { p_job_id: string }; Returns: Json }
+      apply_to_job: { Args: { p_job_id: string; p_cover_letter?: string; p_contact?: string }; Returns: string }
+      withdraw_application: { Args: { p_application_id: string }; Returns: undefined }
+      set_application_status: {
+        Args: {
+          p_application_id: string
+          p_status: Enums_['application_status']
+          p_message?: string
+          p_interview_at?: string
+          p_interview_details?: string
+        }
+        Returns: undefined
+      }
+      get_my_applications: { Args: never; Returns: Json }
     }
     Enums: Enums_
     CompositeTypes: { [_ in never]: never }

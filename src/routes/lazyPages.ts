@@ -23,8 +23,15 @@ export const CompanyProfilePage = lazy(() => import('@/pages/dashboard/simplePag
 export const TermsPage = lazy(() => import('@/pages/legal/LegalPages').then((m) => ({ default: m.TermsPage })))
 export const PrivacyPolicyPage = lazy(() => import('@/pages/legal/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage })))
 
+export const JobsCatalogPage = lazy(() => import('@/pages/jobs/JobsCatalogPage'))
+export const JobDetailPage = lazy(() => import('@/pages/jobs/JobDetailPage'))
+export const FavoriteJobsPage = lazy(() => import('@/pages/jobs/FavoriteJobsPage'))
+export const MyApplicationsPage = lazy(() => import('@/pages/jobs/MyApplicationsPage'))
+export const MyJobsPage = lazy(() => import('@/pages/jobs/MyJobsPage'))
+export const JobEditorPage = lazy(() => import('@/pages/jobs/JobEditorPage'))
+export const CandidatesPage = lazy(() => import('@/pages/jobs/CandidatesPage'))
+
 const sections = () => import('@/pages/sections/sectionPages')
-export const JobsPage = lazy(() => sections().then((m) => ({ default: m.JobsPage })))
 export const ProjectsPage = lazy(() => sections().then((m) => ({ default: m.ProjectsPage })))
 export const ServicesPage = lazy(() => sections().then((m) => ({ default: m.ServicesPage })))
 export const CoursesPage = lazy(() => sections().then((m) => ({ default: m.CoursesPage })))

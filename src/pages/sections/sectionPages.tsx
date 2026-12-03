@@ -1,4 +1,4 @@
-import { Briefcase, GraduationCap, Layers, MessagesSquare, ShieldCheck, Store, UsersRound } from 'lucide-react'
+import { GraduationCap, Layers, MessagesSquare, ShieldCheck, Store, UsersRound } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/features/auth/AuthProvider'
 import type { Enums } from '@/types/database'
@@ -19,26 +19,6 @@ function useProfileActions(): SectionAction[] {
   if (has('developer')) actions.push({ label: 'Анкета разработчика', to: ROUTES.developerProfile })
   if (has('company')) actions.push({ label: 'Профиль компании', to: ROUTES.companyProfile })
   return actions
-}
-
-export function JobsPage() {
-  return (
-    <SectionLanding
-      icon={Briefcase}
-      title="Вакансии"
-      description="Работа в IT и не только: удалённо, в офисе, гибрид, стажировки, фриланс, частичная и полная занятость."
-      stage="Этап 4"
-      planned={[
-        'Поиск и фильтры: зарплата, навыки, опыт, город, формат и тип занятости',
-        'Отклики с резюме и сопроводительным письмом',
-        'Избранные вакансии и история откликов',
-        'Публикация вакансий работодателями',
-        'Статусы кандидатов и приглашения на собеседование',
-        'Страницы компаний и проверка работодателей',
-      ]}
-      actions={useProfileActions()}
-    />
-  )
 }
 
 export function ProjectsPage() {

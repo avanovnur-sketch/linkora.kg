@@ -18,7 +18,7 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { getHomePathFor } from '@/utils/navigation'
 
 const DIRECTIONS = [
-  { to: ROUTES.jobs, Icon: Briefcase, title: 'Работа', text: 'Вакансии, стажировки и удалённая работа. Отклики и управление кандидатами.', stage: 'Этап 4' },
+  { to: ROUTES.jobs, Icon: Briefcase, title: 'Работа', text: 'Вакансии, стажировки и удалённая работа. Отклики и управление кандидатами.', stage: 'Работает' },
   { to: ROUTES.projects, Icon: Layers, title: 'Проекты', text: 'Готовые сайты, приложения и шаблоны от разработчиков — с демо и условиями передачи.', stage: 'Этап 5' },
   { to: ROUTES.services, Icon: Store, title: 'Услуги', text: 'Маркетплейс цифровых товаров и услуг разработки и дизайна.', stage: 'Этап 6' },
   { to: ROUTES.courses, Icon: GraduationCap, title: 'Курсы', text: 'Обучение с нуля, практика, наставники и карьерные карты.', stage: 'Этап 9' },
@@ -91,7 +91,7 @@ export default function HomePage() {
                 <span className="grid size-11 place-items-center rounded-xl bg-primary-soft text-primary">
                   <Icon className="size-5" />
                 </span>
-                <Badge>{stage}</Badge>
+                <Badge tone={stage === 'Работает' ? 'success' : 'neutral'}>{stage}</Badge>
               </div>
               <h3 className="mt-4 flex items-center gap-1.5 text-lg font-bold">
                 {title}

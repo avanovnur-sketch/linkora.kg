@@ -48,7 +48,8 @@ export const router = createBrowserRouter([
         element: <GlobalLayout />,
         children: [
           { path: ROUTES.home, element: <P.HomePage /> },
-          { path: ROUTES.jobs, element: <P.JobsPage /> },
+          { path: ROUTES.jobs, element: <P.JobsCatalogPage /> },
+          { path: '/jobs/:id', element: <P.JobDetailPage /> },
           { path: ROUTES.projects, element: <P.ProjectsPage /> },
           { path: ROUTES.services, element: <P.ServicesPage /> },
           { path: ROUTES.courses, element: <P.CoursesPage /> },
@@ -61,6 +62,7 @@ export const router = createBrowserRouter([
             element: <RequireAuth />,
             children: [
               { path: ROUTES.messages, element: <P.MessagesPage /> },
+              { path: ROUTES.jobsFavorites, element: <P.FavoriteJobsPage /> },
               {
                 element: <RequireOnboarded />,
                 children: [
@@ -73,11 +75,18 @@ export const router = createBrowserRouter([
                     children: [
                       { path: `${ROUTES.developerProfile}/:step?`, element: <P.DeveloperProfilePage /> },
                       { path: ROUTES.developerPortfolio, element: <P.PortfolioPage /> },
+                      { path: ROUTES.jobsApplications, element: <P.MyApplicationsPage /> },
                     ],
                   },
                   {
                     element: <RequireOnboarded type="company" />,
-                    children: [{ path: ROUTES.companyProfile, element: <P.CompanyProfilePage /> }],
+                    children: [
+                      { path: ROUTES.companyProfile, element: <P.CompanyProfilePage /> },
+                      { path: ROUTES.jobsMy, element: <P.MyJobsPage /> },
+                      { path: ROUTES.jobsNew, element: <P.JobEditorPage /> },
+                      { path: '/jobs/:id/edit', element: <P.JobEditorPage /> },
+                      { path: ROUTES.jobsCandidates, element: <P.CandidatesPage /> },
+                    ],
                   },
                 ],
               },
