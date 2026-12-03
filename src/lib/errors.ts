@@ -7,7 +7,10 @@ const AUTH_MESSAGES: Array<[RegExp, string]> = [
   [/invalid login credentials/i, 'Неверный email или пароль.'],
   [/email not confirmed/i, 'Email ещё не подтверждён. Проверьте почту и перейдите по ссылке из письма.'],
   [/user already registered|already been registered/i, 'Пользователь с таким email уже зарегистрирован.'],
-  [/password should be at least|weak.?password/i, 'Пароль слишком простой. Используйте минимум 8 символов, буквы разного регистра и цифры.'],
+  [
+    /password should (be at least|contain)|weak.?password|known to be weak/i,
+    'Пароль слишком простой. Нужно минимум 8 символов: строчная и заглавная латинская буква, цифра и спецсимвол (например, !).',
+  ],
   [/new password should be different/i, 'Новый пароль должен отличаться от текущего.'],
   [/rate limit|too many requests|security purposes/i, 'Слишком много попыток. Подождите немного и попробуйте снова.'],
   [/provider is not enabled|unsupported provider/i, 'Этот способ входа ещё не включён администратором платформы.'],

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/display'
 import { Field, Input, PasswordInput } from '@/components/ui/inputs'
 import { ROUTES, safeInternalPath } from '@/constants/routes'
-import { Divider, OAuthButtons } from '@/features/auth/OAuthButtons'
+import { OAuthButtons } from '@/features/auth/OAuthButtons'
 import { useSubmitLock } from '@/hooks/useSubmitLock'
 import { useI18n } from '@/i18n'
 import { getErrorMessage } from '@/lib/errors'
@@ -47,8 +47,7 @@ export default function LoginPage() {
 
   return (
     <AuthLayout title={t.auth.login.title} subtitle={t.auth.login.subtitle}>
-      <OAuthButtons next={next ?? undefined} onError={setError} />
-      <Divider label={t.auth.orContinueWith} />
+      <OAuthButtons next={next ?? undefined} onError={setError} dividerLabel={t.auth.orContinueWith} />
 
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         {error && (

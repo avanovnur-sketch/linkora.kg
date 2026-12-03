@@ -7,21 +7,30 @@ const email = z
   .max(254, 'Слишком длинный email')
   .pipe(z.email('Введите корректный email'))
 
+// Те же правила, что включены в Supabase (Auth → Password Requirements):
+// строчная и заглавная латинская буква, цифра и спецсимвол из набора Supabase.
+// Кириллицу Supabase за букву не считает, поэтому проверяем только a–z / A–Z.
+const LOWER = /[a-z]/
+const UPPER = /[A-Z]/
+const DIGIT = /[0-9]/
+const SPECIAL = /[!@#$%^&*()_+\-=[\]{};'\\:"|<>?,./`~]/
+
 export const passwordRules = [
   { key: 'length', test: (p: string) => p.length >= 8 },
-  { key: 'lower', test: (p: string) => /[a-zа-яё]/.test(p) },
-  { key: 'upper', test: (p: string) => /[A-ZА-ЯЁ]/.test(p) },
-  { key: 'digit', test: (p: string) => /\d/.test(p) },
-  { key: 'special', test: (p: string) => /[^A-Za-zА-Яа-яЁё0-9]/.test(p) },
+  { key: 'lower', test: (p: string) => LOWER.test(p) },
+  { key: 'upper', test: (p: string) => UPPER.test(p) },
+  { key: 'digit', test: (p: string) => DIGIT.test(p) },
+  { key: 'special', test: (p: string) => SPECIAL.test(p) },
 ] as const
 
 export const passwordSchema = z
   .string()
   .min(8, 'Пароль должен содержать не менее 8 символов')
   .max(72, 'Пароль не должен превышать 72 символа')
-  .refine((p) => /[a-zа-яё]/.test(p), 'Добавьте строчную букву')
-  .refine((p) => /[A-ZА-ЯЁ]/.test(p), 'Добавьте заглавную букву')
-  .refine((p) => /\d/.test(p), 'Добавьте цифру')
+  .refine((p) => LOWER.test(p), 'Добавьте строчную латинскую букву (a–z)')
+  .refine((p) => UPPER.test(p), 'Добавьте заглавную латинскую букву (A–Z)')
+  .refine((p) => DIGIT.test(p), 'Добавьте цифру')
+  .refine((p) => SPECIAL.test(p), 'Добавьте спецсимвол, например ! @ # $ % & * ?')
 
 const name = (label: string) =>
   z

@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/display'
 import { Checkbox, Field, Input, PasswordInput } from '@/components/ui/inputs'
 import { ROUTES } from '@/constants/routes'
-import { Divider, OAuthButtons } from '@/features/auth/OAuthButtons'
+import { OAuthButtons } from '@/features/auth/OAuthButtons'
 import { PasswordStrength } from '@/features/auth/PasswordStrength'
 import { useSubmitLock } from '@/hooks/useSubmitLock'
 import { useI18n } from '@/i18n'
@@ -57,8 +57,7 @@ export default function RegisterPage() {
 
   return (
     <AuthLayout title={t.auth.register.title} subtitle={t.auth.register.subtitle}>
-      <OAuthButtons next={ROUTES.onboarding} onError={setError} />
-      <Divider label={t.auth.orContinueWith} />
+      <OAuthButtons next={ROUTES.onboarding} onError={setError} dividerLabel={t.auth.orContinueWith} />
 
       <form onSubmit={onSubmit} noValidate className="space-y-4">
         {error && (

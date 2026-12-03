@@ -9,6 +9,7 @@ import { Input, Switch } from '@/components/ui/inputs'
 import { useToast } from '@/components/ui/Toast'
 import { SERVICES, type ServiceConfig } from '@/constants/providers'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { useEnabledProviders } from '@/features/auth/useEnabledProviders'
 import { getErrorMessage } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
 import { authService } from '@/services/auth.service'
@@ -35,6 +36,7 @@ export function ConnectedAccounts() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const handledLinked = useRef(false)
+  const { isEnabled, loading: providersLoading } = useEnabledProviders()
   const userId = user!.id
 
   const load = useCallback(async () => {
@@ -94,7 +96,7 @@ export function ConnectedAccounts() {
   }, [])
 
   if (error) return <Alert tone="danger">{error}</Alert>
-  if (!identities) return <Spinner />
+  if (!identities || providersLoading) return <Spinner />
 
   const loginMethods = identities.length
 
@@ -124,12 +126,17 @@ export function ConnectedAccounts() {
         {SERVICES.map((service) => {
           const identity = service.oauthProvider ? identities.find((i) => i.provider === service.oauthProvider) : undefined
           const row = rows.find((r) => r.provider === service.id)
+          // Провайдер выключен в Supabase — кнопку «Подключить» не показываем.
+          // Если у сервиса нет и ручного способа и он ещё не подключён, карточку скрываем целиком.
+          const oauthEnabled = !!service.oauthProvider && isEnabled(service.oauthProvider)
+          if (!identity && !row && !service.manual && !oauthEnabled) return null
           return (
             <ServiceCard
               key={service.id}
               service={service}
               identity={identity}
               row={row}
+              oauthEnabled={oauthEnabled}
               busy={busy}
               canUnlink={loginMethods > 1}
               onConnect={() =>
@@ -181,6 +188,7 @@ function ServiceCard({
   service,
   identity,
   row,
+  oauthEnabled,
   busy,
   canUnlink,
   onConnect,
@@ -193,6 +201,7 @@ function ServiceCard({
   service: ServiceConfig
   identity?: UserIdentity
   row?: SocialAccountRow
+  oauthEnabled: boolean
   busy: string | null
   canUnlink: boolean
   onConnect: () => void
@@ -269,7 +278,7 @@ function ServiceCard({
         </div>
 
         <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:justify-end">
-          {service.oauthProvider && !identity && (
+          {oauthEnabled && !identity && (
             <Button size="sm" onClick={onConnect} loading={isBusy('connect')}>
               <Link2 className="size-4" /> Подключить
             </Button>
