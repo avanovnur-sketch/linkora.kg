@@ -143,7 +143,7 @@ function makeProjectForm(userId: string) {
         </Field>
         <Checkbox
           label="Готов к продаже"
-          description="Отметка для будущего маркетплейса. Продажа проектов пока не доступна."
+          description="Отметка в портфолио. Выставить проект на продажу можно в разделе «Проекты → Продать проект»."
           {...register('ready_for_sale')}
         />
         <FormFooter pending={pending} onCancel={cancel} />

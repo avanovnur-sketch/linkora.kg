@@ -36,6 +36,8 @@ type Enums_ = {
   employment_type: 'full_time' | 'part_time' | 'contract' | 'internship' | 'freelance'
   experience_level: 'no_experience' | 'junior' | 'middle' | 'senior' | 'lead'
   application_status: 'new' | 'viewed' | 'interview' | 'offer' | 'hired' | 'rejected' | 'withdrawn'
+  listing_status: 'draft' | 'published' | 'sold' | 'archived'
+  listing_license: 'personal' | 'commercial' | 'extended' | 'exclusive' | 'open_source'
 }
 
 /** Описание таблицы: Row — то, что читаем; Insert — обязательные поля + опциональные. */
@@ -293,6 +295,53 @@ type SearchJobsArgs = {
   p_offset?: number
 }
 
+export type ProjectListingRow = {
+  id: string
+  seller_id: string
+  portfolio_project_id: string | null
+  title: string
+  summary: string
+  description: string
+  category: string
+  technologies: string[]
+  screenshots: string[]
+  demo_url: string | null
+  video_url: string | null
+  price: number | null
+  currency: string
+  price_negotiable: boolean
+  license: Enums_['listing_license']
+  includes_source: boolean
+  includes_design: boolean
+  includes_docs: boolean
+  includes_deploy: boolean
+  support_days: number
+  transfer_terms: string | null
+  status: Enums_['listing_status']
+  published_at: string | null
+  search: unknown
+} & Timestamps
+
+export type ProjectFavoriteRow = {
+  user_id: string
+  listing_id: string
+  created_at: string
+}
+
+type SearchProjectsArgs = {
+  p_query?: string
+  p_categories?: string[]
+  p_technologies?: string[]
+  p_licenses?: Enums_['listing_license'][]
+  p_price_max?: number
+  p_currency?: string
+  p_seller_username?: string
+  p_favorites_only?: boolean
+  p_sort?: 'new' | 'price_asc' | 'price_desc'
+  p_limit?: number
+  p_offset?: number
+}
+
 export type Database = {
   __InternalSupabase: { PostgrestVersion: '17.1' }
   public: {
@@ -314,6 +363,8 @@ export type Database = {
       jobs: Table<JobRow, 'company_id' | 'title' | 'description'>
       job_applications: Table<JobApplicationRow, 'job_id' | 'applicant_id' | 'applicant_name'>
       job_favorites: Table<JobFavoriteRow, 'user_id' | 'job_id'>
+      project_listings: Table<ProjectListingRow, 'seller_id' | 'title' | 'summary' | 'description' | 'category'>
+      project_favorites: Table<ProjectFavoriteRow, 'user_id' | 'listing_id'>
     }
     Views: { [_ in never]: never }
     Functions: {
@@ -341,6 +392,12 @@ export type Database = {
         Returns: undefined
       }
       get_my_applications: { Args: never; Returns: Json }
+      search_projects: { Args: SearchProjectsArgs; Returns: Json }
+      get_project: { Args: { p_listing_id: string }; Returns: Json }
+      contact_seller: { Args: { p_listing_id: string; p_body: string; p_offer_price?: number }; Returns: string }
+      send_inquiry_message: { Args: { p_inquiry_id: string; p_body: string; p_offer_price?: number }; Returns: string }
+      get_my_inquiries: { Args: never; Returns: Json }
+      open_inquiry: { Args: { p_inquiry_id: string }; Returns: Json }
     }
     Enums: Enums_
     CompositeTypes: { [_ in never]: never }

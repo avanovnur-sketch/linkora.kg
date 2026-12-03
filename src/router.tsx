@@ -50,7 +50,8 @@ export const router = createBrowserRouter([
           { path: ROUTES.home, element: <P.HomePage /> },
           { path: ROUTES.jobs, element: <P.JobsCatalogPage /> },
           { path: '/jobs/:id', element: <P.JobDetailPage /> },
-          { path: ROUTES.projects, element: <P.ProjectsPage /> },
+          { path: ROUTES.projects, element: <P.ProjectsCatalogPage /> },
+          { path: '/projects/:id', element: <P.ProjectDetailPage /> },
           { path: ROUTES.services, element: <P.ServicesPage /> },
           { path: ROUTES.courses, element: <P.CoursesPage /> },
           { path: ROUTES.community, element: <P.CommunityPage /> },
@@ -63,9 +64,15 @@ export const router = createBrowserRouter([
             children: [
               { path: ROUTES.messages, element: <P.MessagesPage /> },
               { path: ROUTES.jobsFavorites, element: <P.FavoriteJobsPage /> },
+              { path: ROUTES.projectsFavorites, element: <P.FavoriteProjectsPage /> },
+              { path: ROUTES.projectsInquiries, element: <P.InquiriesPage /> },
+              { path: '/projects/inquiries/:id', element: <P.InquiryPage /> },
               {
                 element: <RequireOnboarded />,
                 children: [
+                  { path: ROUTES.projectsMy, element: <P.MyProjectsPage /> },
+                  { path: ROUTES.projectsNew, element: <P.ProjectEditorPage /> },
+                  { path: '/projects/:id/edit', element: <P.ProjectEditorPage /> },
                   { path: ROUTES.dashboard, element: <P.OverviewPage /> },
                   { path: ROUTES.dashboardAccount, element: <P.AccountSettingsPage /> },
                   { path: ROUTES.dashboardConnections, element: <P.ConnectionsPage /> },

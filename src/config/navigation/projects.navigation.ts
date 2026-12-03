@@ -1,4 +1,4 @@
-import { FolderKanban, Heart, Layers, Tag } from 'lucide-react'
+import { FolderKanban, Heart, Layers, MessagesSquare, Store, Tag } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import type { NavSection } from './types'
 
@@ -13,16 +13,18 @@ export const projectsNavigation: NavSection = {
       id: 'catalog',
       items: [
         { id: 'all', label: 'Каталог проектов', to: ROUTES.projects, icon: Layers, end: true },
-        { id: 'favorites', label: 'Избранное', icon: Heart, soon: 'Этап 5', auth: true },
+        { id: 'favorites', label: 'Избранное', to: ROUTES.projectsFavorites, icon: Heart, auth: true },
+        { id: 'inquiries', label: 'Переписка', to: ROUTES.projectsInquiries, icon: MessagesSquare, auth: true },
       ],
     },
     {
       id: 'mine',
-      label: 'Мои',
-      roles: ['developer'],
+      label: 'Продажа',
+      roles: ['developer', 'company'],
       items: [
-        { id: 'portfolio', label: 'Моё портфолио', to: ROUTES.developerPortfolio, icon: FolderKanban },
-        { id: 'sell', label: 'Продать проект', icon: Tag, soon: 'Этап 5' },
+        { id: 'my', label: 'Мои проекты', to: ROUTES.projectsMy, icon: Store },
+        { id: 'sell', label: 'Продать проект', to: ROUTES.projectsNew, icon: Tag },
+        { id: 'portfolio', label: 'Моё портфолио', to: ROUTES.developerPortfolio, icon: FolderKanban, roles: ['developer'] },
       ],
     },
   ],

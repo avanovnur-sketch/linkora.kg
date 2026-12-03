@@ -1,4 +1,4 @@
-import { GraduationCap, Layers, MessagesSquare, ShieldCheck, Store, UsersRound } from 'lucide-react'
+import { GraduationCap, MessagesSquare, ShieldCheck, Store, UsersRound } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/features/auth/AuthProvider'
 import type { Enums } from '@/types/database'
@@ -19,30 +19,6 @@ function useProfileActions(): SectionAction[] {
   if (has('developer')) actions.push({ label: 'Анкета разработчика', to: ROUTES.developerProfile })
   if (has('company')) actions.push({ label: 'Профиль компании', to: ROUTES.companyProfile })
   return actions
-}
-
-export function ProjectsPage() {
-  const { roles } = useAuth()
-  const profileActions = useProfileActions()
-  const actions: SectionAction[] = roles.includes('developer')
-    ? [{ label: 'Моё портфолио', to: ROUTES.developerPortfolio }]
-    : profileActions
-  return (
-    <SectionLanding
-      icon={Layers}
-      title="Проекты"
-      description="Каталог готовых сайтов, веб- и мобильных приложений, шаблонов и UI-китов от разработчиков платформы."
-      stage="Этап 5"
-      planned={[
-        'Каталог по категориям: интернет-магазины, лендинги, корпоративные сайты, SaaS, CRM, мобильные приложения, шаблоны',
-        'Карточка проекта: демо, технологии, цена, лицензия и условия передачи кода',
-        'Поиск, фильтры и избранное',
-        'Публикация проектов из портфолио на продажу',
-        'Вопросы продавцу и обсуждение цены',
-      ]}
-      actions={actions}
-    />
-  )
 }
 
 export function ServicesPage() {

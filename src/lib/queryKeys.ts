@@ -20,4 +20,15 @@ export const queryKeys = {
   myJobForEdit: (id: string) => ['jobs', 'edit', id] as const,
   myApplications: (userId: string) => ['jobs', 'my-applications', userId] as const,
   candidates: (userId: string) => ['jobs', 'candidates', userId] as const,
+
+  // Проекты на продажу. Общий префикс 'projects'.
+  projectsAll: () => ['projects'] as const,
+  projectsSearch: (filters: unknown, viewerId: string | null) => ['projects', 'search', filters, viewerId] as const,
+  projectsFavorites: (userId: string) => ['projects', 'favorites', userId] as const,
+  projectsSeller: (username: string) => ['projects', 'seller', username] as const,
+  project: (id: string, viewerId: string | null) => ['projects', 'detail', id, viewerId] as const,
+  myProjects: (userId: string) => ['projects', 'my', userId] as const,
+  myProjectForEdit: (id: string) => ['projects', 'edit', id] as const,
+  inquiries: (userId: string) => ['projects', 'inquiries', userId] as const,
+  inquiry: (id: string) => ['projects', 'inquiry', id] as const,
 }
