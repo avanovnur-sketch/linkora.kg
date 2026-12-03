@@ -1,4 +1,4 @@
-import { GraduationCap, MessagesSquare, ShieldCheck, Store, UsersRound } from 'lucide-react'
+import { GraduationCap, MessagesSquare, ShieldCheck, UsersRound } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/features/auth/AuthProvider'
 import type { Enums } from '@/types/database'
@@ -19,26 +19,6 @@ function useProfileActions(): SectionAction[] {
   if (has('developer')) actions.push({ label: 'Анкета разработчика', to: ROUTES.developerProfile })
   if (has('company')) actions.push({ label: 'Профиль компании', to: ROUTES.companyProfile })
   return actions
-}
-
-export function ServicesPage() {
-  return (
-    <SectionLanding
-      icon={Store}
-      title="Услуги и товары"
-      description="Маркетплейс цифровых товаров и услуг: готовые сайты, шаблоны, дизайн, разработка на заказ."
-      stage="Этап 6"
-      planned={[
-        'Каталог с категориями, поиском, фильтрами и сортировкой',
-        'Страницы продавцов и панель управления товарами',
-        'Избранное, корзина и оформление заказа',
-        'Статусы заказов и история покупок',
-        'Отзывы и обсуждение с продавцом',
-        'Оплата — только через реального платёжного провайдера, без имитации',
-      ]}
-      actions={useProfileActions()}
-    />
-  )
 }
 
 export function CoursesPage() {

@@ -25,8 +25,8 @@ export const developerNavigation: NavSection = {
       label: 'Работа',
       items: [
         { id: 'applications', label: 'Мои отклики', to: ROUTES.jobsApplications, icon: Send },
-        { id: 'projects', label: 'Продажа проектов', icon: Package, soon: 'Этап 5' },
-        { id: 'services', label: 'Мои услуги', icon: Briefcase, soon: 'Этап 6' },
+        { id: 'projects', label: 'Продажа проектов', to: ROUTES.projectsMy, icon: Package },
+        { id: 'services', label: 'Мои услуги', to: ROUTES.servicesMy, icon: Briefcase },
       ],
     },
   ],

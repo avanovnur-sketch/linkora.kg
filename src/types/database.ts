@@ -38,6 +38,9 @@ type Enums_ = {
   application_status: 'new' | 'viewed' | 'interview' | 'offer' | 'hired' | 'rejected' | 'withdrawn'
   listing_status: 'draft' | 'published' | 'sold' | 'archived'
   listing_license: 'personal' | 'commercial' | 'extended' | 'exclusive' | 'open_source'
+  service_kind: 'service' | 'product'
+  service_price_type: 'fixed' | 'from' | 'hourly'
+  order_status: 'pending' | 'in_progress' | 'delivered' | 'completed' | 'cancelled'
 }
 
 /** Описание таблицы: Row — то, что читаем; Insert — обязательные поля + опциональные. */
@@ -342,6 +345,55 @@ type SearchProjectsArgs = {
   p_offset?: number
 }
 
+export type ServiceOfferRow = {
+  id: string
+  seller_id: string
+  kind: Enums_['service_kind']
+  title: string
+  summary: string
+  description: string
+  category: string
+  tags: string[]
+  images: string[]
+  price: number
+  currency: string
+  price_type: Enums_['service_price_type']
+  delivery_days: number
+  revisions: number
+  requirements_hint: string | null
+  status: Enums_['listing_status']
+  published_at: string | null
+  search: unknown
+} & Timestamps
+
+export type ServiceFavoriteRow = {
+  user_id: string
+  offer_id: string
+  created_at: string
+}
+
+export type ServiceCartItemRow = {
+  user_id: string
+  offer_id: string
+  quantity: number
+  created_at: string
+}
+
+type SearchServicesArgs = {
+  p_query?: string
+  p_kind?: Enums_['service_kind']
+  p_categories?: string[]
+  p_price_max?: number
+  p_currency?: string
+  p_delivery_max?: number
+  p_rating_min?: number
+  p_seller_username?: string
+  p_favorites_only?: boolean
+  p_sort?: 'new' | 'popular' | 'rating' | 'price_asc' | 'price_desc'
+  p_limit?: number
+  p_offset?: number
+}
+
 export type Database = {
   __InternalSupabase: { PostgrestVersion: '17.1' }
   public: {
@@ -365,6 +417,9 @@ export type Database = {
       job_favorites: Table<JobFavoriteRow, 'user_id' | 'job_id'>
       project_listings: Table<ProjectListingRow, 'seller_id' | 'title' | 'summary' | 'description' | 'category'>
       project_favorites: Table<ProjectFavoriteRow, 'user_id' | 'listing_id'>
+      service_offers: Table<ServiceOfferRow, 'seller_id' | 'title' | 'summary' | 'description' | 'category' | 'price'>
+      service_favorites: Table<ServiceFavoriteRow, 'user_id' | 'offer_id'>
+      service_cart_items: Table<ServiceCartItemRow, 'user_id' | 'offer_id'>
     }
     Views: { [_ in never]: never }
     Functions: {
@@ -398,6 +453,17 @@ export type Database = {
       send_inquiry_message: { Args: { p_inquiry_id: string; p_body: string; p_offer_price?: number }; Returns: string }
       get_my_inquiries: { Args: never; Returns: Json }
       open_inquiry: { Args: { p_inquiry_id: string }; Returns: Json }
+      search_services: { Args: SearchServicesArgs; Returns: Json }
+      get_service: { Args: { p_offer_id: string }; Returns: Json }
+      get_service_seller: { Args: { p_username: string }; Returns: Json }
+      get_cart: { Args: never; Returns: Json }
+      checkout_cart: { Args: { p_requirements?: Json }; Returns: Json }
+      send_order_message: { Args: { p_order_id: string; p_body: string }; Returns: undefined }
+      order_action: { Args: { p_order_id: string; p_action: string; p_note?: string; p_total?: number }; Returns: undefined }
+      get_my_orders: { Args: never; Returns: Json }
+      open_order: { Args: { p_order_id: string }; Returns: Json }
+      leave_review: { Args: { p_order_id: string; p_rating: number; p_body?: string }; Returns: string }
+      reply_review: { Args: { p_review_id: string; p_body: string }; Returns: undefined }
     }
     Enums: Enums_
     CompositeTypes: { [_ in never]: never }

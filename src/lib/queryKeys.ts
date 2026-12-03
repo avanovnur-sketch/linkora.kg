@@ -31,4 +31,16 @@ export const queryKeys = {
   myProjectForEdit: (id: string) => ['projects', 'edit', id] as const,
   inquiries: (userId: string) => ['projects', 'inquiries', userId] as const,
   inquiry: (id: string) => ['projects', 'inquiry', id] as const,
+
+  // Услуги и товары. Общий префикс 'services'.
+  servicesAll: () => ['services'] as const,
+  servicesSearch: (filters: unknown, viewerId: string | null) => ['services', 'search', filters, viewerId] as const,
+  servicesFavorites: (userId: string) => ['services', 'favorites', userId] as const,
+  servicesSeller: (username: string, viewerId: string | null) => ['services', 'seller', username, viewerId] as const,
+  service: (id: string, viewerId: string | null) => ['services', 'detail', id, viewerId] as const,
+  myServices: (userId: string) => ['services', 'my', userId] as const,
+  myServiceForEdit: (id: string) => ['services', 'edit', id] as const,
+  cart: (userId: string) => ['services', 'cart', userId] as const,
+  orders: (userId: string) => ['services', 'orders', userId] as const,
+  order: (id: string) => ['services', 'order', id] as const,
 }

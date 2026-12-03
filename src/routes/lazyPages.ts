@@ -39,8 +39,17 @@ export const ProjectEditorPage = lazy(() => import('@/pages/projects/ProjectEdit
 export const InquiriesPage = lazy(() => import('@/pages/projects/InquiriesPage'))
 export const InquiryPage = lazy(() => import('@/pages/projects/InquiryPage'))
 
+export const ServicesCatalogPage = lazy(() => import('@/pages/services/ServicesCatalogPage'))
+export const ServiceDetailPage = lazy(() => import('@/pages/services/ServiceDetailPage'))
+export const ServiceSellerPage = lazy(() => import('@/pages/services/ServiceSellerPage'))
+export const FavoriteServicesPage = lazy(() => import('@/pages/services/FavoriteServicesPage'))
+export const CartPage = lazy(() => import('@/pages/services/CartPage'))
+export const OrdersPage = lazy(() => import('@/pages/services/OrdersPage'))
+export const OrderPage = lazy(() => import('@/pages/services/OrderPage'))
+export const MyServicesPage = lazy(() => import('@/pages/services/MyServicesPage'))
+export const ServiceEditorPage = lazy(() => import('@/pages/services/ServiceEditorPage'))
+
 const sections = () => import('@/pages/sections/sectionPages')
-export const ServicesPage = lazy(() => sections().then((m) => ({ default: m.ServicesPage })))
 export const CoursesPage = lazy(() => sections().then((m) => ({ default: m.CoursesPage })))
 export const CommunityPage = lazy(() => sections().then((m) => ({ default: m.CommunityPage })))
 export const MessagesPage = lazy(() => sections().then((m) => ({ default: m.MessagesPage })))
