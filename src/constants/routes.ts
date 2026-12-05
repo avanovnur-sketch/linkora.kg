@@ -64,6 +64,11 @@ export const ROUTES = {
   certificate: (number: string) => `/certificates/${encodeURIComponent(number)}`,
   community: '/community',
   messages: '/messages',
+  messagesArchive: '/messages/archive',
+  messagesBlocked: '/messages/blocked',
+  chat: (id: string) => `/messages/${encodeURIComponent(id)}`,
+  /** Открыть личный чат с пользователем (создаётся при первом заходе) */
+  messageTo: (username: string) => `/messages?to=${encodeURIComponent(username)}`,
   admin: '/admin',
 
   publicProfile: (username: string) => `/u/${encodeURIComponent(username)}`,

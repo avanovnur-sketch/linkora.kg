@@ -70,6 +70,9 @@ export const router = createBrowserRouter([
             element: <RequireAuth />,
             children: [
               { path: ROUTES.messages, element: <P.MessagesPage /> },
+              { path: ROUTES.messagesArchive, element: <P.MessagesPage /> },
+              { path: ROUTES.messagesBlocked, element: <P.BlockedUsersPage /> },
+              { path: '/messages/:chatId', element: <P.MessagesPage /> },
               { path: ROUTES.jobsFavorites, element: <P.FavoriteJobsPage /> },
               { path: ROUTES.projectsFavorites, element: <P.FavoriteProjectsPage /> },
               { path: ROUTES.projectsInquiries, element: <P.InquiriesPage /> },

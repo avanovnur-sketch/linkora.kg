@@ -55,4 +55,13 @@ export const queryKeys = {
   curriculum: (id: string) => ['courses', 'curriculum', id] as const,
   courseStudents: (id: string) => ['courses', 'students', id] as const,
   certificate: (number: string) => ['courses', 'certificate', number] as const,
+
+  // Мессенджер. Общий префикс 'messenger'.
+  messengerAll: () => ['messenger'] as const,
+  chats: (userId: string) => ['messenger', 'chats', userId] as const,
+  chat: (id: string) => ['messenger', 'chat', id] as const,
+  chatMessages: (id: string) => ['messenger', 'messages', id] as const,
+  unreadTotal: (userId: string) => ['messenger', 'unread', userId] as const,
+  blocks: (userId: string) => ['messenger', 'blocks', userId] as const,
+  chatFile: (path: string) => ['messenger', 'file', path] as const,
 }

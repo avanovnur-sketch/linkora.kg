@@ -543,6 +543,38 @@ export type Database = {
       get_teaching_courses: { Args: never; Returns: Json }
       get_course_students: { Args: { p_course_id: string }; Returns: Json }
       get_certificate: { Args: { p_number: string }; Returns: Json }
+      // Мессенджер
+      get_or_create_direct_chat: { Args: { p_username: string }; Returns: string }
+      create_group_chat: { Args: { p_title: string; p_usernames?: string[]; p_description?: string }; Returns: string }
+      get_my_chats: { Args: never; Returns: Json }
+      get_chat: { Args: { p_chat_id: string }; Returns: Json }
+      get_messages: { Args: { p_chat_id: string; p_before?: string; p_limit?: number }; Returns: Json }
+      send_message: {
+        Args: { p_chat_id: string; p_body?: string; p_reply_to?: string; p_attachment?: Json }
+        Returns: Json
+      }
+      edit_message: { Args: { p_message_id: string; p_body: string }; Returns: Json }
+      delete_message: { Args: { p_message_id: string }; Returns: string | null }
+      toggle_reaction: { Args: { p_message_id: string; p_emoji: string }; Returns: Json }
+      pin_message: { Args: { p_message_id: string; p_pinned: boolean }; Returns: undefined }
+      mark_chat_read: { Args: { p_chat_id: string }; Returns: undefined }
+      get_unread_total: { Args: never; Returns: number }
+      update_chat_settings: {
+        Args: { p_chat_id: string; p_muted?: boolean; p_pinned?: boolean; p_archived?: boolean }
+        Returns: undefined
+      }
+      update_group_chat: { Args: { p_chat_id: string; p_title: string; p_description?: string }; Returns: undefined }
+      add_chat_members: { Args: { p_chat_id: string; p_usernames: string[] }; Returns: number }
+      remove_chat_member: { Args: { p_chat_id: string; p_user_id: string }; Returns: undefined }
+      leave_chat: { Args: { p_chat_id: string }; Returns: undefined }
+      set_member_role: { Args: { p_chat_id: string; p_user_id: string; p_role: string }; Returns: undefined }
+      block_user: { Args: { p_user_id: string }; Returns: undefined }
+      unblock_user: { Args: { p_user_id: string }; Returns: undefined }
+      get_my_blocks: { Args: never; Returns: Json }
+      report_content: {
+        Args: { p_target_type: string; p_target_id: string; p_reason: string; p_details?: string }
+        Returns: undefined
+      }
     }
     Enums: Enums_
     CompositeTypes: { [_ in never]: never }

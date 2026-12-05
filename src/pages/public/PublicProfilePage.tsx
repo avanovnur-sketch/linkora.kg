@@ -493,7 +493,7 @@ function ContactsSection({
             </ButtonAnchor>
           ))}
           {session ? (
-            <Link to={`${ROUTES.messages}?to=${encodeURIComponent(username)}`}>
+            <Link to={ROUTES.messageTo(username)}>
               <Button variant={actions.length ? 'secondary' : 'primary'} className="w-full">
                 <MessagesSquare className="size-4" /> Написать на Linkora
               </Button>
@@ -505,7 +505,6 @@ function ContactsSection({
               </Button>
             </Link>
           )}
-          {session && <p className="text-center text-[12px] text-subtle">Личные сообщения на сайте появятся вместе с мессенджером</p>}
         </div>
       )}
 

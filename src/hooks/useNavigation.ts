@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { useLocation } from 'react-router'
+import { useQuery } from '@tanstack/react-query'
 import {
   filterSection,
   findSectionByPath,
@@ -10,6 +11,8 @@ import {
   type Viewer,
 } from '@/config/navigation'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { queryKeys } from '@/lib/queryKeys'
+import { messengerService } from '@/services/messenger.service'
 
 /** Навигация, отфильтрованная по ролям текущего пользователя, и текущий раздел */
 export function useNavigation() {
@@ -28,9 +31,17 @@ export function useNavigation() {
 }
 
 /**
- * Значения счётчиков в меню. Источники данных (уведомления, непрочитанные сообщения)
- * появятся вместе с мессенджером и системой уведомлений; до этого счётчиков нет.
+ * Значения счётчиков в меню: непрочитанные сообщения (обновляются через Realtime,
+ * плюс страховочный опрос раз в минуту). Уведомления появятся позже.
  */
 export function useNavBadges(): Partial<Record<BadgeKey, number>> {
-  return {}
+  const { user } = useAuth()
+  const { data } = useQuery({
+    queryKey: queryKeys.unreadTotal(user?.id ?? ''),
+    queryFn: () => messengerService.unreadTotal(),
+    enabled: !!user,
+    staleTime: 15_000,
+    refetchInterval: 60_000,
+  })
+  return useMemo(() => ({ messages: user ? (data ?? 0) : 0 }), [data, user])
 }

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, BadgeCheck, Clock, Package, Pencil, RefreshCw, ShoppingBag, Store } from 'lucide-react'
+import { ArrowLeft, BadgeCheck, Clock, MessagesSquare, Package, Pencil, RefreshCw, ShoppingBag, Store } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Alert, Avatar, Badge, Card, EmptyState } from '@/components/ui/display'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -216,6 +216,13 @@ function ServiceView({ service: s }: { service: ServiceDetail }) {
             </div>
             {s.seller.username && (
               <div className="mt-4 grid gap-2">
+                {user && !s.is_owner && (
+                  <Link to={ROUTES.messageTo(s.seller.username)}>
+                    <Button variant="secondary" size="sm" className="w-full">
+                      <MessagesSquare className="size-4" /> Написать продавцу
+                    </Button>
+                  </Link>
+                )}
                 <Link to={ROUTES.serviceSeller(s.seller.username)}>
                   <Button variant="outline" size="sm" className="w-full">
                     Все услуги продавца

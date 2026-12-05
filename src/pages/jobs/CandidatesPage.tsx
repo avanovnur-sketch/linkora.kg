@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarClock, ChevronDown, ExternalLink, UsersRound } from 'lucide-react'
+import { CalendarClock, ChevronDown, ExternalLink, MessagesSquare, UsersRound } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Alert, Avatar, Card, EmptyState, PageHeader } from '@/components/ui/display'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -153,11 +153,18 @@ function CandidateCard({ candidate: c, showJob }: { candidate: Candidate; showJo
             Подробнее <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} />
           </Button>
           {c.applicant_username && (
-            <a href={ROUTES.publicProfile(c.applicant_username)} target="_blank" rel="noreferrer">
-              <Button variant="ghost" size="sm">
-                Профиль <ExternalLink className="size-3.5" />
-              </Button>
-            </a>
+            <>
+              <a href={ROUTES.publicProfile(c.applicant_username)} target="_blank" rel="noreferrer">
+                <Button variant="ghost" size="sm">
+                  Профиль <ExternalLink className="size-3.5" />
+                </Button>
+              </a>
+              <Link to={ROUTES.messageTo(c.applicant_username)}>
+                <Button variant="ghost" size="sm">
+                  <MessagesSquare className="size-4" /> Написать
+                </Button>
+              </Link>
+            </>
           )}
           {!closed && (
             <Button variant="outline" size="sm" onClick={() => setModal(true)}>

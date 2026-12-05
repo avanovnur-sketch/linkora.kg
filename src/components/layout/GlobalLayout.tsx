@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router'
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary'
 import { PageSkeleton } from '@/components/ui/Skeleton'
 import { homeNavigation, type NavSection } from '@/config/navigation'
+import { useMessengerRealtime } from '@/features/messenger/useMessengerRealtime'
 import { useLocalStorageState } from '@/hooks/useLocalStorageState'
 import { useNavigation } from '@/hooks/useNavigation'
 import { cn } from '@/lib/cn'
@@ -24,6 +25,8 @@ export function GlobalLayout() {
   const { pathname } = useLocation()
   const [prefs, setPrefs] = useLocalStorageState<LayoutPrefs>('layout', { mainExpanded: false, sectionHidden: false })
   const [searchOpen, setSearchOpen] = useState(false)
+  // Живые обновления чатов и счётчика непрочитанных — на всех страницах
+  useMessengerRealtime()
 
   const openSearch = useCallback(() => setSearchOpen(true), [])
   const closeSearch = useCallback(() => setSearchOpen(false), [])

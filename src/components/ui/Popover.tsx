@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
   type KeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from 'react'
 import { cn } from '@/lib/cn'
@@ -20,9 +21,10 @@ export function Popover({
   className,
   role = 'dialog',
   label,
+  side = 'bottom',
 }: {
   trigger: (props: {
-    onClick: () => void
+    onClick: (e: ReactMouseEvent<HTMLElement>) => void
     'aria-expanded': boolean
     'aria-haspopup': 'dialog' | 'menu'
     'aria-controls': string
@@ -32,11 +34,21 @@ export function Popover({
   className?: string
   role?: 'dialog' | 'menu'
   label?: string
+  /** 'auto' — открыть вверх, если кнопка в нижней части экрана */
+  side?: 'bottom' | 'top' | 'auto'
 }) {
   const [open, setOpen] = useState(false)
+  const [up, setUp] = useState(side === 'top')
   const rootRef = useRef<HTMLDivElement>(null)
   const id = useId()
   const close = useCallback(() => setOpen(false), [])
+  const toggle = (e: ReactMouseEvent<HTMLElement>) => {
+    if (!open && side === 'auto') {
+      const rect = e.currentTarget.getBoundingClientRect()
+      setUp(rect.bottom > window.innerHeight * 0.55)
+    }
+    setOpen((v) => !v)
+  }
 
   useEffect(() => {
     if (!open) return
@@ -59,15 +71,16 @@ export function Popover({
 
   return (
     <div ref={rootRef} className="relative">
-      {trigger({ onClick: () => setOpen((v) => !v), 'aria-expanded': open, 'aria-haspopup': role, 'aria-controls': id })}
+      {trigger({ onClick: toggle, 'aria-expanded': open, 'aria-haspopup': role, 'aria-controls': id })}
       {open && (
         <div
           id={id}
           role={role}
           aria-label={label}
           className={cn(
-            'absolute top-full z-popover mt-2 min-w-56 animate-scale-in overflow-hidden rounded-xl border border-border bg-surface shadow-popover',
-            align === 'end' ? 'right-0 origin-top-right' : 'left-0 origin-top-left',
+            'absolute z-popover min-w-56 animate-scale-in overflow-hidden rounded-xl border border-border bg-surface shadow-popover',
+            up ? 'bottom-full mb-2' : 'top-full mt-2',
+            align === 'end' ? (up ? 'right-0 origin-bottom-right' : 'right-0 origin-top-right') : up ? 'left-0 origin-bottom-left' : 'left-0 origin-top-left',
             className,
           )}
         >
@@ -90,15 +103,17 @@ export function DropdownMenu({
   header,
   align = 'end',
   label,
+  side,
 }: {
   trigger: Parameters<typeof Popover>[0]['trigger']
   items: MenuItem[]
   header?: ReactNode
   align?: 'start' | 'end'
   label: string
+  side?: 'bottom' | 'top' | 'auto'
 }) {
   return (
-    <Popover trigger={trigger} align={align} role="menu" label={label}>
+    <Popover trigger={trigger} align={align} role="menu" label={label} side={side}>
       {(close) => <MenuList items={items} header={header} close={close} />}
     </Popover>
   )

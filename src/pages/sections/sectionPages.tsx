@@ -1,4 +1,4 @@
-import { MessagesSquare, ShieldCheck, UsersRound } from 'lucide-react'
+import { ShieldCheck, UsersRound } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/features/auth/AuthProvider'
 import type { Enums } from '@/types/database'
@@ -37,25 +37,6 @@ export function CommunityPage() {
         'Публикация своих проектов для обратной связи',
       ]}
       actions={useProfileActions()}
-    />
-  )
-}
-
-export function MessagesPage() {
-  return (
-    <SectionLanding
-      icon={MessagesSquare}
-      title="Мессенджер"
-      description="Личные и групповые чаты, чаты заказов, компаний и учебных групп."
-      stage="Этап 8"
-      planned={[
-        'Личные и групповые чаты',
-        'Фото, файлы, документы и голосовые сообщения',
-        'Ответы, реакции, редактирование и закрепление',
-        'Статусы прочтения и уведомления',
-        'Блокировка пользователей и жалобы',
-        'Доступ к переписке только у участников — с проверкой на сервере',
-      ]}
     />
   )
 }

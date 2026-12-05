@@ -60,7 +60,9 @@ export const CertificatePage = lazy(() => import('@/pages/courses/CertificatePag
 export const CareersPage = lazy(() => import('@/pages/courses/CareersPage'))
 export const CareerPathPage = lazy(() => import('@/pages/courses/CareersPage').then((m) => ({ default: m.CareerPathPage })))
 
+export const MessagesPage = lazy(() => import('@/pages/messages/MessagesPage'))
+export const BlockedUsersPage = lazy(() => import('@/pages/messages/BlockedUsersPage'))
+
 const sections = () => import('@/pages/sections/sectionPages')
 export const CommunityPage = lazy(() => sections().then((m) => ({ default: m.CommunityPage })))
-export const MessagesPage = lazy(() => sections().then((m) => ({ default: m.MessagesPage })))
 export const AdminPage = lazy(() => sections().then((m) => ({ default: m.AdminPage })))

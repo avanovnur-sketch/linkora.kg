@@ -1,4 +1,4 @@
-import { MessagesSquare, UsersRound } from 'lucide-react'
+import { Archive, Ban, MessagesSquare } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import type { NavSection } from './types'
 
@@ -15,7 +15,8 @@ export const messengerNavigation: NavSection = {
       id: 'chats',
       items: [
         { id: 'all', label: 'Все чаты', to: ROUTES.messages, icon: MessagesSquare, end: true, badge: 'messages' },
-        { id: 'groups', label: 'Групповые чаты', icon: UsersRound, soon: 'Этап 8' },
+        { id: 'archive', label: 'Архив', to: ROUTES.messagesArchive, icon: Archive },
+        { id: 'blocked', label: 'Чёрный список', to: ROUTES.messagesBlocked, icon: Ban },
       ],
     },
   ],
