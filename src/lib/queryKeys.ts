@@ -43,4 +43,16 @@ export const queryKeys = {
   cart: (userId: string) => ['services', 'cart', userId] as const,
   orders: (userId: string) => ['services', 'orders', userId] as const,
   order: (id: string) => ['services', 'order', id] as const,
+
+  // Курсы. Общий префикс 'courses'.
+  coursesAll: () => ['courses'] as const,
+  coursesSearch: (filters: unknown, viewerId: string | null) => ['courses', 'search', filters, viewerId] as const,
+  course: (id: string, viewerId: string | null) => ['courses', 'detail', id, viewerId] as const,
+  lesson: (id: string, viewerId: string | null) => ['courses', 'lesson', id, viewerId] as const,
+  myLearning: (userId: string) => ['courses', 'learning', userId] as const,
+  teaching: (userId: string) => ['courses', 'teaching', userId] as const,
+  courseForEdit: (id: string) => ['courses', 'edit', id] as const,
+  curriculum: (id: string) => ['courses', 'curriculum', id] as const,
+  courseStudents: (id: string) => ['courses', 'students', id] as const,
+  certificate: (number: string) => ['courses', 'certificate', number] as const,
 }

@@ -394,6 +394,68 @@ type SearchServicesArgs = {
   p_offset?: number
 }
 
+export type CourseRow = {
+  id: string
+  author_id: string
+  title: string
+  summary: string
+  description: string
+  direction: string
+  level: 'beginner' | 'intermediate' | 'advanced'
+  format: 'online' | 'offline' | 'hybrid'
+  city: string | null
+  schedule: string | null
+  language: string
+  cover_url: string | null
+  what_you_learn: string[]
+  requirements: string | null
+  duration_hours: number | null
+  price: number
+  currency: string
+  status: Enums_['listing_status']
+  published_at: string | null
+  search: unknown
+} & Timestamps
+
+export type CourseModuleRow = {
+  id: string
+  course_id: string
+  position: number
+  title: string
+  created_at: string
+}
+
+export type LessonKind = 'text' | 'video' | 'quiz' | 'assignment'
+
+/** Вопрос теста в том виде, в каком его хранит автор (с правильными ответами) */
+export type QuizQuestion = { q: string; options: string[]; correct: number[] }
+
+export type CourseLessonRow = {
+  id: string
+  course_id: string
+  module_id: string
+  position: number
+  title: string
+  kind: LessonKind
+  content: string | null
+  video_url: string | null
+  duration_minutes: number | null
+  is_preview: boolean
+  quiz: QuizQuestion[] | null
+} & Timestamps
+
+type SearchCoursesArgs = {
+  p_query?: string
+  p_directions?: string[]
+  p_levels?: string[]
+  p_formats?: string[]
+  p_free_only?: boolean
+  p_author_username?: string
+  p_sort?: 'new' | 'popular' | 'price_asc'
+  p_limit?: number
+  p_offset?: number
+}
+
 export type Database = {
   __InternalSupabase: { PostgrestVersion: '17.1' }
   public: {
@@ -420,6 +482,9 @@ export type Database = {
       service_offers: Table<ServiceOfferRow, 'seller_id' | 'title' | 'summary' | 'description' | 'category' | 'price'>
       service_favorites: Table<ServiceFavoriteRow, 'user_id' | 'offer_id'>
       service_cart_items: Table<ServiceCartItemRow, 'user_id' | 'offer_id'>
+      courses: Table<CourseRow, 'author_id' | 'title' | 'summary' | 'description' | 'direction'>
+      course_modules: Table<CourseModuleRow, 'course_id' | 'title'>
+      course_lessons: Table<CourseLessonRow, 'course_id' | 'module_id' | 'title'>
     }
     Views: { [_ in never]: never }
     Functions: {
@@ -464,6 +529,20 @@ export type Database = {
       open_order: { Args: { p_order_id: string }; Returns: Json }
       leave_review: { Args: { p_order_id: string; p_rating: number; p_body?: string }; Returns: string }
       reply_review: { Args: { p_review_id: string; p_body: string }; Returns: undefined }
+      search_courses: { Args: SearchCoursesArgs; Returns: Json }
+      get_course: { Args: { p_course_id: string }; Returns: Json }
+      enroll_course: { Args: { p_course_id: string; p_message?: string }; Returns: string }
+      cancel_enrollment: { Args: { p_course_id: string }; Returns: undefined }
+      decide_enrollment: { Args: { p_enrollment_id: string; p_approve: boolean; p_note?: string }; Returns: undefined }
+      get_lesson: { Args: { p_lesson_id: string }; Returns: Json }
+      complete_lesson: { Args: { p_lesson_id: string }; Returns: Json }
+      submit_quiz: { Args: { p_lesson_id: string; p_answers: Json }; Returns: Json }
+      submit_assignment: { Args: { p_lesson_id: string; p_body?: string; p_link?: string }; Returns: undefined }
+      review_submission: { Args: { p_submission_id: string; p_accept: boolean; p_feedback?: string }; Returns: undefined }
+      get_my_learning: { Args: never; Returns: Json }
+      get_teaching_courses: { Args: never; Returns: Json }
+      get_course_students: { Args: { p_course_id: string }; Returns: Json }
+      get_certificate: { Args: { p_number: string }; Returns: Json }
     }
     Enums: Enums_
     CompositeTypes: { [_ in never]: never }

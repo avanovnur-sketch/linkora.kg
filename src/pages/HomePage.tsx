@@ -21,7 +21,7 @@ const DIRECTIONS = [
   { to: ROUTES.jobs, Icon: Briefcase, title: 'Работа', text: 'Вакансии, стажировки и удалённая работа. Отклики и управление кандидатами.', stage: 'Работает' },
   { to: ROUTES.projects, Icon: Layers, title: 'Проекты', text: 'Готовые сайты, приложения и шаблоны от разработчиков — с демо и условиями передачи.', stage: 'Работает' },
   { to: ROUTES.services, Icon: Store, title: 'Услуги', text: 'Маркетплейс цифровых товаров и услуг разработки и дизайна.', stage: 'Работает' },
-  { to: ROUTES.courses, Icon: GraduationCap, title: 'Курсы', text: 'Обучение с нуля, практика, наставники и карьерные карты.', stage: 'Этап 9' },
+  { to: ROUTES.courses, Icon: GraduationCap, title: 'Курсы', text: 'Обучение с нуля: уроки, тесты, задания с проверкой, сертификаты и карьерные карты.', stage: 'Работает' },
   { to: ROUTES.community, Icon: UsersRound, title: 'Сообщество', text: 'Публикации, обсуждения, события и хакатоны.', stage: 'Этап 10' },
   { to: ROUTES.messages, Icon: MessagesSquare, title: 'Мессенджер', text: 'Личные, рабочие и групповые чаты с защищённым доступом.', stage: 'Этап 8' },
 ] as const

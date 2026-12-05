@@ -1,4 +1,4 @@
-import { GraduationCap, MessagesSquare, ShieldCheck, UsersRound } from 'lucide-react'
+import { MessagesSquare, ShieldCheck, UsersRound } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/features/auth/AuthProvider'
 import type { Enums } from '@/types/database'
@@ -19,25 +19,6 @@ function useProfileActions(): SectionAction[] {
   if (has('developer')) actions.push({ label: 'Анкета разработчика', to: ROUTES.developerProfile })
   if (has('company')) actions.push({ label: 'Профиль компании', to: ROUTES.companyProfile })
   return actions
-}
-
-export function CoursesPage() {
-  return (
-    <SectionLanding
-      icon={GraduationCap}
-      title="Курсы"
-      description="Обучение программированию с нуля: онлайн- и офлайн-курсы, практика, наставники и карьерные карты."
-      stage="Этап 9"
-      planned={[
-        'Каталог курсов: Frontend, Backend, Fullstack, UI/UX, QA, DevOps и другие направления',
-        'Уроки, видео, тесты и домашние задания с проверкой',
-        'Прогресс обучения и сертификаты',
-        'Кабинеты студента и преподавателя',
-        'Карьерные карты: от выбора профессии до подходящих вакансий',
-      ]}
-      actions={useProfileActions()}
-    />
-  )
 }
 
 export function CommunityPage() {
