@@ -1,6 +1,7 @@
-import { forwardRef, type ButtonHTMLAttributes } from 'react'
+import { forwardRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { cn } from '@/lib/cn'
+import { spawnRipple } from '@/lib/ripple'
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'outline'
 type Size = 'sm' | 'md' | 'lg' | 'icon'
@@ -21,6 +22,14 @@ const sizes: Record<Size, string> = {
   icon: 'size-9 rounded-lg',
 }
 
+const base =
+  'relative inline-flex select-none items-center justify-center font-medium whitespace-nowrap transition-all duration-150 active:scale-[0.96] active:duration-75'
+
+/** Пустой слой, в котором рисуется волна от нажатия */
+function RippleHost() {
+  return <span data-ripple-host aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]" />
+}
+
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant
   size?: Size
@@ -28,7 +37,7 @@ export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { className, variant = 'primary', size = 'md', loading, disabled, children, type = 'button', ...props },
+  { className, variant = 'primary', size = 'md', loading, disabled, children, type = 'button', onPointerDown, ...props },
   ref,
 ) {
   return (
@@ -37,17 +46,41 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
+      onPointerDown={(e) => {
+        onPointerDown?.(e)
+        spawnRipple(e)
+      }}
       className={cn(
-        'inline-flex select-none items-center justify-center font-medium whitespace-nowrap transition-all duration-150',
-        'disabled:cursor-not-allowed disabled:opacity-55',
+        base,
+        'disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100',
         variants[variant],
         sizes[size],
         className,
       )}
       {...props}
     >
+      <RippleHost />
       {loading && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
       {children}
     </button>
   )
 })
+
+export type ButtonAnchorProps = AnchorHTMLAttributes<HTMLAnchorElement> & { variant?: Variant; size?: Size }
+
+/** Ссылка, которая выглядит и ведёт себя как кнопка (tel:, mailto:, внешние сайты) */
+export function ButtonAnchor({ className, variant = 'primary', size = 'md', children, onPointerDown, ...props }: ButtonAnchorProps) {
+  return (
+    <a
+      onPointerDown={(e) => {
+        onPointerDown?.(e)
+        spawnRipple(e)
+      }}
+      className={cn(base, variants[variant], sizes[size], className)}
+      {...props}
+    >
+      <RippleHost />
+      {children}
+    </a>
+  )
+}

@@ -15,6 +15,7 @@ import {
   Lock,
   Mail,
   MapPin,
+  MessagesSquare,
   Pencil,
   Phone,
   Plane,
@@ -23,10 +24,12 @@ import {
   Wallet,
 } from 'lucide-react'
 import { BrandIcon, type Brand } from '@/components/ui/BrandIcon'
-import { Button } from '@/components/ui/Button'
+import { Button, ButtonAnchor } from '@/components/ui/Button'
 import { ErrorState } from '@/components/ui/ErrorState'
+import { HistoryNav } from '@/components/ui/HistoryNav'
 import { Avatar, Badge, Card, EmptyState } from '@/components/ui/display'
 import { PageSkeleton } from '@/components/ui/Skeleton'
+import { StarField } from '@/components/ui/StarField'
 import { LINK_KEYS, type LinkKey } from '@/constants/options'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/features/auth/AuthProvider'
@@ -57,6 +60,8 @@ export default function PublicProfilePage() {
 
   return (
     <div>
+        <StarField />
+        <HistoryNav className="mb-4" />
         {state.status === 'loading' && (
           <PageSkeleton cards={2} />
         )}
@@ -96,6 +101,11 @@ function ProfileView({ data }: { data: Loaded }) {
   const name = (isDev ? p.display_name : c?.name) || [p.first_name, p.last_name].filter(Boolean).join(' ') || p.username
   const location = [p.city, p.country].filter(Boolean).join(', ')
   const links = (d?.links ?? {}) as Partial<Record<LinkKey, string>>
+  // Telegram разработчика: из ссылок анкеты или из подключённого аккаунта.
+  // Он показывается в «Контактах», поэтому из «Ссылок» убирается.
+  const devTelegram = links.telegram || data.social_accounts?.find((s) => s.provider === 'telegram')?.username || undefined
+  const linkKeys = LINK_KEYS.filter((k) => links[k] && k !== 'telegram')
+  const socials = (data.social_accounts ?? []).filter((s) => s.provider !== 'telegram')
 
   return (
     <div className="space-y-6 animate-slide-up">
@@ -332,44 +342,22 @@ function ProfileView({ data }: { data: Loaded }) {
             </Section>
           )}
 
-          {c && (c.contact_email || c.phone || c.telegram || c.contact_person_name) && (
-            <Section title="Контакты">
-              <div className="space-y-2.5 text-sm">
-                {c.contact_person_name && (
-                  <p>
-                    <span className="font-medium">{c.contact_person_name}</span>
-                    {c.contact_person_position && <span className="text-muted"> · {c.contact_person_position}</span>}
-                  </p>
-                )}
-                {c.contact_email && (
-                  <Meta icon={<Mail className="size-4" />}>
-                    <a href={`mailto:${c.contact_email}`} className="hover:text-primary">
-                      {c.contact_email}
-                    </a>
-                  </Meta>
-                )}
-                {c.phone && (
-                  <Meta icon={<Phone className="size-4" />}>
-                    <a href={`tel:${c.phone.replace(/[^+\d]/g, '')}`} className="hover:text-primary">
-                      {c.phone}
-                    </a>
-                  </Meta>
-                )}
-                {c.telegram && (
-                  <Meta icon={<BrandIcon brand="telegram" className="size-4" />}>
-                    <a href={`https://t.me/${c.telegram.replace(/^@/, '')}`} target="_blank" rel="noreferrer noopener" className="hover:text-primary">
-                      {c.telegram}
-                    </a>
-                  </Meta>
-                )}
-              </div>
-            </Section>
-          )}
+          <ContactsSection
+            username={p.username}
+            isOwner={data.is_owner}
+            isCompany={!isDev}
+            editTo={isDev ? ROUTES.developerProfile : ROUTES.companyProfile}
+            person={c?.contact_person_name}
+            position={c?.contact_person_position}
+            email={c?.contact_email}
+            phone={c?.phone}
+            telegram={c?.telegram ?? devTelegram}
+          />
 
-          {(Object.keys(links).length > 0 || (data.social_accounts?.length ?? 0) > 0) && (
+          {(linkKeys.length > 0 || socials.length > 0) && (
             <Section title="Ссылки">
               <ul className="space-y-2 text-sm">
-                {data.social_accounts?.map((s) =>
+                {socials.map((s) =>
                   s.profile_url || s.username ? (
                     <li key={s.provider} className="flex items-center gap-2">
                       <BrandIcon brand={s.provider as Brand} className="size-4" />
@@ -388,7 +376,7 @@ function ProfileView({ data }: { data: Loaded }) {
                     </li>
                   ) : null,
                 )}
-                {LINK_KEYS.filter((k) => links[k]).map((k) => (
+                {linkKeys.map((k) => (
                   <li key={k} className="flex items-center gap-2">
                     <LinkIcon k={k} />
                     <a
@@ -407,6 +395,129 @@ function ProfileView({ data }: { data: Loaded }) {
         </aside>
       </div>
     </div>
+  )
+}
+
+/**
+ * Контакты и способы связи: Telegram, звонок, почта и сообщение через сайт.
+ * Сервер отдаёт контакты только тем, кому их разрешил показать владелец.
+ */
+function ContactsSection({
+  username,
+  isOwner,
+  isCompany,
+  editTo,
+  person,
+  position,
+  email,
+  phone,
+  telegram,
+}: {
+  username: string
+  isOwner: boolean
+  isCompany: boolean
+  editTo: string
+  person?: string
+  position?: string
+  email?: string
+  phone?: string
+  telegram?: string
+}) {
+  const { session } = useAuth()
+  const tg = telegram?.trim().replace(/^@/, '') || undefined
+  const tel = phone?.replace(/[^+\d]/g, '') || undefined
+  const hasAny = !!(email || tel || tg || person)
+  const missing = [isCompany && !tel && 'телефон', !tg && 'Telegram'].filter(Boolean) as string[]
+
+  const actions = [
+    tg && { key: 'tg', href: `https://t.me/${tg}`, external: true, icon: <BrandIcon brand="telegram" className="size-4" />, label: 'Написать в Telegram' },
+    tel && { key: 'tel', href: `tel:${tel}`, external: false, icon: <Phone className="size-4" />, label: 'Позвонить' },
+    email && { key: 'mail', href: `mailto:${email}`, external: false, icon: <Mail className="size-4" />, label: 'Написать на почту' },
+  ].filter(Boolean) as Array<{ key: string; href: string; external: boolean; icon: ReactNode; label: string }>
+
+  return (
+    <Section title="Контакты" icon={<MessagesSquare className="size-[18px]" />}>
+      {person && (
+        <p className="mb-3 text-sm">
+          <span className="font-medium">{person}</span>
+          {position && <span className="text-muted"> · {position}</span>}
+        </p>
+      )}
+
+      {(email || tel || tg) && (
+        <ul className="space-y-2.5 text-sm">
+          {tel && (
+            <li>
+              <Meta icon={<Phone className="size-4" />}>
+                <a href={`tel:${tel}`} className="hover:text-primary">
+                  {phone}
+                </a>
+              </Meta>
+            </li>
+          )}
+          {tg && (
+            <li>
+              <Meta icon={<BrandIcon brand="telegram" className="size-4" />}>
+                <a href={`https://t.me/${tg}`} target="_blank" rel="noreferrer noopener" className="hover:text-primary">
+                  @{tg}
+                </a>
+              </Meta>
+            </li>
+          )}
+          {email && (
+            <li>
+              <Meta icon={<Mail className="size-4" />}>
+                <a href={`mailto:${email}`} className="break-all hover:text-primary">
+                  {email}
+                </a>
+              </Meta>
+            </li>
+          )}
+        </ul>
+      )}
+
+      {!hasAny && !session && (
+        <p className="text-[13px] text-muted">Контакты видны только зарегистрированным пользователям.</p>
+      )}
+
+      {!isOwner && (
+        <div className="mt-4 grid gap-2">
+          {actions.map((a, i) => (
+            <ButtonAnchor
+              key={a.key}
+              href={a.href}
+              variant={i === 0 ? 'primary' : 'outline'}
+              {...(a.external ? { target: '_blank', rel: 'noreferrer noopener' } : {})}
+            >
+              {a.icon} {a.label}
+            </ButtonAnchor>
+          ))}
+          {session ? (
+            <Link to={`${ROUTES.messages}?to=${encodeURIComponent(username)}`}>
+              <Button variant={actions.length ? 'secondary' : 'primary'} className="w-full">
+                <MessagesSquare className="size-4" /> Написать на Linkora
+              </Button>
+            </Link>
+          ) : (
+            <Link to={`${ROUTES.login}?next=${encodeURIComponent(ROUTES.publicProfile(username))}`}>
+              <Button variant={actions.length ? 'secondary' : 'primary'} className="w-full">
+                Войти, чтобы связаться
+              </Button>
+            </Link>
+          )}
+          {session && <p className="text-center text-[12px] text-subtle">Личные сообщения на сайте появятся вместе с мессенджером</p>}
+        </div>
+      )}
+
+      {isOwner && missing.length > 0 && (
+        <p className="mt-4 rounded-lg bg-surface-2 px-3 py-2.5 text-[13px] text-muted">
+          Добавьте {missing.join(' и ')}, чтобы с вами было проще связаться.{' '}
+          <Link to={editTo} className="font-medium text-primary hover:underline">
+            Заполнить
+          </Link>
+        </p>
+      )}
+    </Section>
   )
 }
 
