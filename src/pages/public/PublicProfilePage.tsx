@@ -33,6 +33,8 @@ import { StarField } from '@/components/ui/StarField'
 import { LINK_KEYS, type LinkKey } from '@/constants/options'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { FollowBar } from '@/features/community/Follow'
+import { UserPosts } from '@/features/community/UserPosts'
 import { LinkIcon } from '@/features/developer-profile/steps/LinksStep'
 import { useI18n } from '@/i18n'
 import { getErrorMessage } from '@/lib/errors'
@@ -166,6 +168,10 @@ function ProfileView({ data }: { data: Loaded }) {
               ))}
             </div>
           )}
+
+          <div className="mt-5">
+            <FollowBar username={p.username} isOwner={data.is_owner} />
+          </div>
         </div>
       </Card>
 
@@ -299,6 +305,8 @@ function ProfileView({ data }: { data: Loaded }) {
               </ul>
             </Section>
           )}
+
+          <UserPosts username={p.username} isOwner={data.is_owner} />
         </div>
 
         <aside className="space-y-6">

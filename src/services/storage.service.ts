@@ -1,9 +1,9 @@
 import { AppError, getErrorMessage } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
 
-export type Bucket = 'avatars' | 'portfolio' | 'certificates'
+export type Bucket = 'avatars' | 'portfolio' | 'certificates' | 'community'
 
-/** Должно совпадать с настройками бакетов в миграции 20261130000005_storage.sql */
+/** Должно совпадать с настройками бакетов в миграциях 20261130000005_storage.sql и 20261207000001_community.sql */
 export const BUCKET_RULES: Record<Bucket, { maxBytes: number; mime: string[]; label: string }> = {
   avatars: { maxBytes: 2 * 1024 * 1024, mime: ['image/jpeg', 'image/png', 'image/webp'], label: 'JPG, PNG или WEBP до 2 МБ' },
   portfolio: {
@@ -15,6 +15,11 @@ export const BUCKET_RULES: Record<Bucket, { maxBytes: number; mime: string[]; la
     maxBytes: 5 * 1024 * 1024,
     mime: ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'],
     label: 'PDF, JPG, PNG или WEBP до 5 МБ',
+  },
+  community: {
+    maxBytes: 5 * 1024 * 1024,
+    mime: ['image/jpeg', 'image/png', 'image/webp', 'image/gif'],
+    label: 'JPG, PNG, WEBP или GIF до 5 МБ',
   },
 }
 
@@ -48,6 +53,12 @@ export function validateFileSync(bucket: Bucket, file: File): string | null {
 
 export const storageService = {
   async upload(bucket: Bucket, userId: string, file: File): Promise<string> {
+    const path = await this.uploadPath(bucket, userId, file)
+    return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl
+  },
+
+  /** Загружает файл в папку пользователя и возвращает путь внутри бакета */
+  async uploadPath(bucket: Bucket, userId: string, file: File): Promise<string> {
     const syncError = validateFileSync(bucket, file)
     if (syncError) throw new AppError(syncError)
     const real = await sniffMime(file)
@@ -60,7 +71,17 @@ export const storageService = {
       upsert: false,
     })
     if (error) throw new AppError(getErrorMessage(error, 'Не удалось загрузить файл'))
+    return path
+  },
+
+  publicUrl(bucket: Bucket, path: string) {
     return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl
+  },
+
+  /** Удаляет файлы по путям внутри бакета — только из папки пользователя */
+  async removePaths(bucket: Bucket, userId: string, paths: string[]) {
+    const own = paths.filter((p) => p.startsWith(`${userId}/`))
+    if (own.length) await supabase.storage.from(bucket).remove(own)
   },
 
   /** Удаляет файл по публичному URL, только если он лежит в папке пользователя */

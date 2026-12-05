@@ -64,4 +64,16 @@ export const queryKeys = {
   unreadTotal: (userId: string) => ['messenger', 'unread', userId] as const,
   blocks: (userId: string) => ['messenger', 'blocks', userId] as const,
   chatFile: (path: string) => ['messenger', 'file', path] as const,
+
+  // Сообщество. Общий префикс 'community' — после изменений сбрасываются все списки.
+  communityAll: () => ['community'] as const,
+  feed: (filters: unknown, viewerId: string | null) => ['community', 'feed', filters, viewerId] as const,
+  post: (id: string, viewerId: string | null) => ['community', 'post', id, viewerId] as const,
+  comments: (postId: string, viewerId: string | null) => ['community', 'comments', postId, viewerId] as const,
+  userPosts: (username: string, viewerId: string | null) => ['community', 'user-posts', username, viewerId] as const,
+  bookmarks: (userId: string) => ['community', 'bookmarks', userId] as const,
+  events: (scope: string, type: string | null, viewerId: string | null) => ['community', 'events', scope, type, viewerId] as const,
+  popularTags: () => ['community', 'tags'] as const,
+  followStats: (username: string, viewerId: string | null) => ['community', 'follow-stats', username, viewerId] as const,
+  followList: (username: string, kind: string, viewerId: string | null) => ['community', 'follow-list', username, kind, viewerId] as const,
 }

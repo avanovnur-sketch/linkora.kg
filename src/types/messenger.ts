@@ -4,7 +4,7 @@ export type ChatKind = 'direct' | 'group'
 export type ChatRole = 'owner' | 'admin' | 'member'
 export type MessageKind = 'text' | 'image' | 'file' | 'voice' | 'system'
 export type ReportReason = 'spam' | 'abuse' | 'fraud' | 'inappropriate' | 'other'
-export type ReportTarget = 'message' | 'user' | 'chat'
+export type ReportTarget = 'message' | 'user' | 'chat' | 'post' | 'comment'
 
 /** Вложение сообщения: файл лежит в приватном бакете chat-files */
 export type Attachment = {

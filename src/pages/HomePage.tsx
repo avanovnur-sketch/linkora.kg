@@ -22,7 +22,7 @@ const DIRECTIONS = [
   { to: ROUTES.projects, Icon: Layers, title: 'Проекты', text: 'Готовые сайты, приложения и шаблоны от разработчиков — с демо и условиями передачи.', stage: 'Работает' },
   { to: ROUTES.services, Icon: Store, title: 'Услуги', text: 'Маркетплейс цифровых товаров и услуг разработки и дизайна.', stage: 'Работает' },
   { to: ROUTES.courses, Icon: GraduationCap, title: 'Курсы', text: 'Обучение с нуля: уроки, тесты, задания с проверкой, сертификаты и карьерные карты.', stage: 'Работает' },
-  { to: ROUTES.community, Icon: UsersRound, title: 'Сообщество', text: 'Публикации, обсуждения, события и хакатоны.', stage: 'Этап 10' },
+  { to: ROUTES.community, Icon: UsersRound, title: 'Сообщество', text: 'Лента публикаций, вопросы и ответы, опросы, IT-события, хакатоны и подписки.', stage: 'Работает' },
   { to: ROUTES.messages, Icon: MessagesSquare, title: 'Мессенджер', text: 'Личные и групповые чаты: файлы, голосовые, реакции и статусы прочтения.', stage: 'Работает' },
 ] as const
 

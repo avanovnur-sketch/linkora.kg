@@ -1,4 +1,4 @@
-import { CalendarDays, Newspaper, UsersRound } from 'lucide-react'
+import { Bookmark, CalendarDays, Newspaper, UsersRound } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import type { NavSection } from './types'
 
@@ -13,8 +13,9 @@ export const communityNavigation: NavSection = {
       id: 'feed',
       items: [
         { id: 'feed', label: 'Лента', to: ROUTES.community, icon: Newspaper, end: true },
-        { id: 'groups', label: 'Группы', icon: UsersRound, soon: 'Этап 10' },
-        { id: 'events', label: 'События и хакатоны', icon: CalendarDays, soon: 'Этап 10' },
+        { id: 'events', label: 'События и хакатоны', to: ROUTES.communityEvents, icon: CalendarDays },
+        { id: 'saved', label: 'Закладки', to: ROUTES.communitySaved, icon: Bookmark, auth: true },
+        { id: 'groups', label: 'Группы', icon: UsersRound, soon: 'Скоро' },
       ],
     },
   ],

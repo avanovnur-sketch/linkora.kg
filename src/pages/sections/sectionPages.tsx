@@ -1,45 +1,5 @@
-import { ShieldCheck, UsersRound } from 'lucide-react'
-import { ROUTES } from '@/constants/routes'
-import { useAuth } from '@/features/auth/AuthProvider'
-import type { Enums } from '@/types/database'
-import { SectionLanding, type SectionAction } from './SectionLanding'
-
-/** Реальные действия, доступные пользователю прямо сейчас, в зависимости от роли */
-function useProfileActions(): SectionAction[] {
-  const { session, roles, profile } = useAuth()
-  if (!session) {
-    return [
-      { label: 'Создать аккаунт', to: ROUTES.register },
-      { label: 'Войти', to: ROUTES.login, variant: 'outline' },
-    ]
-  }
-  if (!profile?.onboarding_completed) return [{ label: 'Заполнить профиль', to: ROUTES.onboarding }]
-  const has = (r: Enums<'app_role'>) => roles.includes(r)
-  const actions: SectionAction[] = []
-  if (has('developer')) actions.push({ label: 'Анкета разработчика', to: ROUTES.developerProfile })
-  if (has('company')) actions.push({ label: 'Профиль компании', to: ROUTES.companyProfile })
-  return actions
-}
-
-export function CommunityPage() {
-  return (
-    <SectionLanding
-      icon={UsersRound}
-      title="Сообщество"
-      description="Профессиональная лента: публикации, обсуждения технологий, вопросы и ответы, события и хакатоны."
-      stage="Этап 10"
-      planned={[
-        'Публикации с фото, видео и опросами',
-        'Комментарии, реакции и репосты',
-        'Вопросы и ответы',
-        'Группы и подписки',
-        'IT-события, хакатоны и конкурсы',
-        'Публикация своих проектов для обратной связи',
-      ]}
-      actions={useProfileActions()}
-    />
-  )
-}
+import { ShieldCheck } from 'lucide-react'
+import { SectionLanding } from './SectionLanding'
 
 export function AdminPage() {
   return (

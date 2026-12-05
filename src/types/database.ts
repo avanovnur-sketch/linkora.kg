@@ -575,6 +575,31 @@ export type Database = {
         Args: { p_target_type: string; p_target_id: string; p_reason: string; p_details?: string }
         Returns: undefined
       }
+      // Сообщество
+      save_post: { Args: { p_post_id?: string; p_data: Json }; Returns: Json }
+      delete_post: { Args: { p_post_id: string }; Returns: string[] }
+      get_feed: {
+        Args: { p_tab?: string; p_kind?: string; p_tag?: string; p_before?: string; p_offset?: number; p_limit?: number }
+        Returns: Json
+      }
+      get_post: { Args: { p_post_id: string }; Returns: Json }
+      get_user_posts: { Args: { p_username: string; p_before?: string; p_limit?: number }; Returns: Json }
+      get_bookmarks: { Args: { p_before?: string; p_limit?: number }; Returns: Json }
+      get_events: { Args: { p_scope?: string; p_type?: string; p_offset?: number; p_limit?: number }; Returns: Json }
+      get_popular_tags: { Args: { p_limit?: number }; Returns: Json }
+      toggle_post_reaction: { Args: { p_post_id: string; p_reaction: string }; Returns: Json }
+      toggle_bookmark: { Args: { p_post_id: string }; Returns: Json }
+      vote_poll: { Args: { p_post_id: string; p_option: number }; Returns: Json }
+      toggle_event_going: { Args: { p_post_id: string }; Returns: Json }
+      get_comments: { Args: { p_post_id: string }; Returns: Json }
+      add_comment: { Args: { p_post_id: string; p_body: string; p_parent_id?: string }; Returns: Json }
+      edit_comment: { Args: { p_comment_id: string; p_body: string }; Returns: Json }
+      delete_comment: { Args: { p_comment_id: string }; Returns: undefined }
+      toggle_comment_like: { Args: { p_comment_id: string }; Returns: Json }
+      accept_answer: { Args: { p_post_id: string; p_comment_id?: string | null }; Returns: Json }
+      follow_user: { Args: { p_user_id: string; p_follow: boolean }; Returns: Json }
+      get_follow_stats: { Args: { p_username: string }; Returns: Json }
+      get_follow_list: { Args: { p_username: string; p_kind?: string; p_offset?: number; p_limit?: number }; Returns: Json }
     }
     Enums: Enums_
     CompositeTypes: { [_ in never]: never }
