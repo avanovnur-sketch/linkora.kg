@@ -1,5 +1,24 @@
 import type { Enums } from './database'
 
+/**
+ * Ответ RPC get_profile_stats: только реальные данные платформы.
+ * courses_completed — null, если раздел «Сертификаты» скрыт от зрителя.
+ */
+export type ProfileStats = {
+  services: number
+  completed_orders: number
+  clients: number
+  rating: number | null
+  reviews: number
+  projects: number
+  projects_sold: number
+  courses_taught: number
+  students: number
+  courses_completed: number | null
+  jobs_open: number
+  groups: number
+}
+
 /** Ответ RPC get_public_profile. Поля отсутствуют, если скрыты настройками приватности. */
 export type PublicProfile =
   | { restricted: true; required_level: Enums<'visibility_level'> }
@@ -12,6 +31,8 @@ export type PublicProfile =
         first_name: string | null
         last_name: string | null
         avatar_url: string | null
+        /** Путь к своей обложке в бакете avatars; null — показываются волны */
+        cover_path: string | null
         account_type: Enums<'account_type'> | null
         country?: string | null
         city?: string | null

@@ -521,6 +521,14 @@ export type Database = {
       search_services: { Args: SearchServicesArgs; Returns: Json }
       get_service: { Args: { p_offer_id: string }; Returns: Json }
       get_service_seller: { Args: { p_username: string }; Returns: Json }
+      get_profile_stats: { Args: { p_username: string }; Returns: Json }
+      set_profile_cover: { Args: { p_path: string | null }; Returns: Json }
+      list_notifications: {
+        Args: { p_before?: string; p_before_id?: string; p_limit?: number; p_unread_only?: boolean }
+        Returns: Json
+      }
+      unread_notifications_count: { Args: never; Returns: number }
+      mark_notifications_read: { Args: { p_ids?: string[] }; Returns: number }
       get_cart: { Args: never; Returns: Json }
       checkout_cart: { Args: { p_requirements?: Json }; Returns: Json }
       send_order_message: { Args: { p_order_id: string; p_body: string }; Returns: undefined }
@@ -600,6 +608,16 @@ export type Database = {
       follow_user: { Args: { p_user_id: string; p_follow: boolean }; Returns: Json }
       get_follow_stats: { Args: { p_username: string }; Returns: Json }
       get_follow_list: { Args: { p_username: string; p_kind?: string; p_offset?: number; p_limit?: number }; Returns: Json }
+      // Группы сообщества
+      save_group: { Args: { p_group_id?: string; p_data: Json }; Returns: Json }
+      delete_group: { Args: { p_group_id: string }; Returns: string[] }
+      get_groups: { Args: { p_scope?: string; p_search?: string; p_offset?: number; p_limit?: number }; Returns: Json }
+      get_group: { Args: { p_slug: string }; Returns: Json }
+      get_group_feed: { Args: { p_group_id: string; p_kind?: string; p_before?: string; p_limit?: number }; Returns: Json }
+      join_group: { Args: { p_group_id: string }; Returns: Json }
+      leave_group: { Args: { p_group_id: string }; Returns: Json }
+      get_group_members: { Args: { p_group_id: string; p_status?: string; p_offset?: number; p_limit?: number }; Returns: Json }
+      manage_group_member: { Args: { p_group_id: string; p_user_id: string; p_action: string }; Returns: Json }
     }
     Enums: Enums_
     CompositeTypes: { [_ in never]: never }

@@ -1,4 +1,4 @@
-import { LayoutDashboard, Lock, Plug, UserCog } from 'lucide-react'
+import { Bell, LayoutDashboard, Lock, Plug, UserCog } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import type { NavSection } from './types'
 
@@ -13,7 +13,10 @@ export const dashboardNavigation: NavSection = {
   groups: [
     {
       id: 'main',
-      items: [{ id: 'overview', label: 'Обзор', to: ROUTES.dashboard, icon: LayoutDashboard, end: true }],
+      items: [
+        { id: 'overview', label: 'Обзор', to: ROUTES.dashboard, icon: LayoutDashboard, end: true },
+        { id: 'notifications', label: 'Уведомления', to: ROUTES.notifications, icon: Bell, badge: 'notifications' },
+      ],
     },
     {
       id: 'settings',

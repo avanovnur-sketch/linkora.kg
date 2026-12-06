@@ -3,10 +3,10 @@ import { useLocation, useNavigate } from 'react-router'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/features/auth/AuthProvider'
 import type { ReportTargetState } from '@/features/messenger/dialogs'
-import type { Post, PostCore, PostKind } from '@/types/community'
+import type { GroupBrief, Post, PostCore, PostKind } from '@/types/community'
 
 export type ComposerRequest =
-  | { mode: 'new'; kind?: PostKind }
+  | { mode: 'new'; kind?: PostKind; group?: GroupBrief }
   | { mode: 'edit'; post: Post }
   | { mode: 'repost'; post: PostCore }
 

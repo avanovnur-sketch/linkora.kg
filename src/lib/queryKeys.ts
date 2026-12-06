@@ -8,6 +8,7 @@ export const queryKeys = {
   skillCatalog: () => ['skill-catalog'] as const,
   developerSection: (table: string, userId: string) => ['developer-section', table, userId] as const,
   publicProfile: (username: string, viewerId: string | null) => ['public-profile', username, viewerId] as const,
+  profileStats: (username: string, viewerId: string | null) => ['public-profile', 'stats', username, viewerId] as const,
   usernameAvailable: (username: string) => ['username-available', username] as const,
 
   // Вакансии. Общий префикс 'jobs' — чтобы сбрасывать всё разом после изменений.
@@ -76,4 +77,14 @@ export const queryKeys = {
   popularTags: () => ['community', 'tags'] as const,
   followStats: (username: string, viewerId: string | null) => ['community', 'follow-stats', username, viewerId] as const,
   followList: (username: string, kind: string, viewerId: string | null) => ['community', 'follow-list', username, kind, viewerId] as const,
+  groups: (scope: string, search: string, viewerId: string | null) => ['community', 'groups', scope, search, viewerId] as const,
+  group: (slug: string, viewerId: string | null) => ['community', 'group', slug, viewerId] as const,
+  groupFeed: (groupId: string, kind: string | null, viewerId: string | null) => ['community', 'group-feed', groupId, kind, viewerId] as const,
+  groupMembers: (groupId: string, status: string, viewerId: string | null) => ['community', 'group-members', groupId, status, viewerId] as const,
+
+  // Уведомления. Общий префикс 'notifications' — сбрасывается по событию Realtime.
+  notificationsAll: () => ['notifications'] as const,
+  notifications: (userId: string, unreadOnly: boolean) => ['notifications', 'list', userId, unreadOnly] as const,
+  notificationsLatest: (userId: string) => ['notifications', 'latest', userId] as const,
+  notificationsUnread: (userId: string) => ['notifications', 'unread', userId] as const,
 }

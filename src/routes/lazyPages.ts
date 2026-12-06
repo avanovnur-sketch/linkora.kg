@@ -67,6 +67,10 @@ export const CommunityPage = lazy(() => import('@/pages/community/CommunityPage'
 export const PostPage = lazy(() => import('@/pages/community/PostPage'))
 export const EventsPage = lazy(() => import('@/pages/community/EventsPage'))
 export const SavedPostsPage = lazy(() => import('@/pages/community/SavedPostsPage'))
+export const NotificationsPage = lazy(() => import('@/pages/dashboard/NotificationsPage'))
+export const GroupsPage = lazy(() => import('@/pages/community/GroupsPage'))
+export const GroupPage = lazy(() => import('@/pages/community/GroupPage'))
+export const GroupEditorPage = lazy(() => import('@/pages/community/GroupEditorPage'))
 
 const sections = () => import('@/pages/sections/sectionPages')
 export const AdminPage = lazy(() => sections().then((m) => ({ default: m.AdminPage })))

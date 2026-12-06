@@ -10,6 +10,7 @@ import { SkeletonCard } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/Toast'
 import { LESSON_KIND_LABELS, QUIZ_PASS_PERCENT, SUBMISSION_STATUS_LABELS, SUBMISSION_STATUS_TONES } from '@/constants/courses'
 import { ROUTES } from '@/constants/routes'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { CourseOutline, LessonKindIcon } from '@/features/courses/CourseOutline'
 import { formatCoursePrice, formatMinutes, splitLessonContent, videoEmbedUrl } from '@/features/courses/format'
@@ -32,6 +33,7 @@ export default function LessonPage() {
     queryFn: () => coursesService.lesson(lessonId),
     enabled: valid,
   })
+  usePageTitle(query.data && `${query.data.title} · ${query.data.course.title}`)
 
   if (!valid || query.data === null || (query.data && query.data.course.id !== id)) {
     return (
@@ -367,7 +369,7 @@ function QuizPlayer({
                       <input
                         type={q.multiple ? 'checkbox' : 'radio'}
                         name={`q-${qi}`}
-                        className="mt-1 accent-[var(--color-primary)]"
+                        className="mt-1 accent-[var(--primary)]"
                         checked={checked}
                         disabled={!!result}
                         onChange={() => choose(qi, oi, q.multiple)}

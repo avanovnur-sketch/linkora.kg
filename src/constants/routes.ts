@@ -15,6 +15,7 @@ export const ROUTES = {
   dashboardAccount: '/dashboard/account',
   dashboardConnections: '/dashboard/connections',
   dashboardPrivacy: '/dashboard/privacy',
+  notifications: '/dashboard/notifications',
 
   // Разработчик
   developerProfile: '/developer/profile',
@@ -67,6 +68,10 @@ export const ROUTES = {
   communitySaved: '/community/saved',
   communityPost: (id: string) => `/community/posts/${encodeURIComponent(id)}`,
   communityTag: (tag: string) => `/community?tag=${encodeURIComponent(tag)}`,
+  communityGroups: '/community/groups',
+  communityGroupNew: '/community/groups/new',
+  communityGroup: (slug: string) => `/community/groups/${encodeURIComponent(slug)}`,
+  communityGroupEdit: (slug: string) => `/community/groups/${encodeURIComponent(slug)}/edit`,
   messages: '/messages',
   messagesArchive: '/messages/archive',
   messagesBlocked: '/messages/blocked',

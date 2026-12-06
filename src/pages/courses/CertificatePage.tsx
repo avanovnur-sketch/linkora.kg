@@ -8,6 +8,7 @@ import { ErrorState } from '@/components/ui/ErrorState'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import { COURSE_LEVEL_LABELS, courseDirectionLabel } from '@/constants/courses'
 import { ROUTES } from '@/constants/routes'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { formatHours, formatLessons } from '@/features/courses/format'
 import { getErrorMessage } from '@/lib/errors'
 import { queryKeys } from '@/lib/queryKeys'
@@ -25,6 +26,7 @@ export default function CertificatePage() {
     queryFn: () => coursesService.certificate(number),
     enabled: valid,
   })
+  usePageTitle(query.data && `Сертификат · ${query.data.course.title}`)
   const [copied, setCopied] = useState(false)
 
   if (!valid || query.data === null) {

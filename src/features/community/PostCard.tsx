@@ -12,6 +12,7 @@ import {
   GitBranch,
   Globe,
   Link2,
+  Lock,
   MapPin,
   MessageCircle,
   MoreHorizontal,
@@ -35,10 +36,11 @@ import { splitLinks } from '@/features/messenger/format'
 import { cn } from '@/lib/cn'
 import { getErrorMessage } from '@/lib/errors'
 import { communityService } from '@/services/community.service'
-import type { Post, PostCore, ReactionKey } from '@/types/community'
+import type { GroupBrief, Post, PostCore, ReactionKey } from '@/types/community'
 import type { UserCard } from '@/types/projects'
 import { usePostCache } from './cache'
 import { useCommunityActions, useMemberGuard } from './context'
+import { GroupAvatar } from './GroupAvatar'
 import { displayHost, eventDayParts, formatAgo, formatCount, formatEventDate, plural, postPreview, videoEmbedUrl } from './format'
 
 const LONG_TEXT = 600
@@ -512,8 +514,7 @@ function ReactionButton({ post }: { post: Post }) {
   )
 }
 
-function PostCardImpl({ post, detailed, onDeleted }: { post: Post; detailed?: boolean; onDeleted?: () => void }) {
-  const { roles } = useAuth()
+function PostCardImpl({ post, detailed, hideGroup, onDeleted }: { post: Post; detailed?: boolean; hideGroup?: boolean; onDeleted?: () => void }) {
   const toast = useToast()
   const cache = usePostCache()
   const actions = useCommunityActions()
@@ -521,10 +522,11 @@ function PostCardImpl({ post, detailed, onDeleted }: { post: Post; detailed?: bo
   const { user } = useAuth()
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [busy, setBusy] = useState(false)
-  const isMod = roles.includes('moderator') || roles.includes('admin')
   const original = post.repost_of && 'kind' in post.repost_of ? post.repost_of : null
   const shareTarget = original ?? post
-  const canRepost = !shareTarget.is_mine
+  const closedGroup = shareTarget.group?.visibility === 'closed'
+  const canRepost = !shareTarget.is_mine && !closedGroup
+  const repostTitle = canRepost || isGuest ? 'Поделиться в ленте' : closedGroup ? 'Публикацию закрытой группы нельзя репостить' : 'Это ваша публикация'
 
   const bookmark = async () => {
     if (isGuest) return guard()
@@ -552,8 +554,8 @@ function PostCardImpl({ post, detailed, onDeleted }: { post: Post; detailed?: bo
   const menu: MenuItem[] = [
     { label: 'Скопировать ссылку', icon: <Link2 />, onSelect: copyLink },
     ...(post.is_mine ? [{ label: 'Изменить', icon: <Pencil />, onSelect: () => actions.compose({ mode: 'edit', post }) }] : []),
-    ...(post.is_mine || isMod
-      ? [{ type: 'separator' as const }, { label: post.is_mine ? 'Удалить' : 'Удалить (модератор)', icon: <Trash2 />, danger: true, onSelect: () => setConfirmDelete(true) }]
+    ...(post.is_mine || post.can_moderate
+      ? [{ type: 'separator' as const }, { label: post.is_mine ? 'Удалить' : 'Удалить как модератор', icon: <Trash2 />, danger: true, onSelect: () => setConfirmDelete(true) }]
       : []),
     ...(!post.is_mine && !isGuest
       ? [
@@ -575,6 +577,7 @@ function PostCardImpl({ post, detailed, onDeleted }: { post: Post; detailed?: bo
           <Repeat2 className="size-4" /> Репост
         </p>
       ) : null}
+      {post.group && !hideGroup && <GroupLine group={post.group} />}
 
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
@@ -616,7 +619,7 @@ function PostCardImpl({ post, detailed, onDeleted }: { post: Post; detailed?: bo
         <button
           type="button"
           disabled={!canRepost && !isGuest}
-          title={canRepost || isGuest ? 'Поделиться в ленте' : 'Это ваша публикация'}
+          title={repostTitle}
           onClick={() => guard() && actions.compose({ mode: 'repost', post: shareTarget })}
           className="flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-[13.5px] font-medium text-muted transition-colors hover:bg-surface-2 hover:text-fg disabled:pointer-events-none disabled:opacity-40"
           aria-label="Поделиться"
@@ -658,6 +661,20 @@ function PostCardImpl({ post, detailed, onDeleted }: { post: Post; detailed?: bo
         }}
       />
     </Card>
+  )
+}
+
+/** «в группе …» над публикацией */
+function GroupLine({ group }: { group: GroupBrief }) {
+  return (
+    <Link
+      to={ROUTES.communityGroup(group.slug)}
+      className="mb-3 inline-flex max-w-full items-center gap-2 rounded-lg text-[12.5px] font-medium text-muted hover:text-primary"
+    >
+      <GroupAvatar group={group} size={20} />
+      <span className="truncate">{group.name}</span>
+      {group.visibility === 'closed' && <Lock className="size-3.5 shrink-0" aria-label="Закрытая группа" />}
+    </Link>
   )
 }
 

@@ -9,6 +9,7 @@ import { Input, Textarea } from '@/components/ui/inputs'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import { LICENSE_LABELS } from '@/constants/projects'
 import { ROUTES } from '@/constants/routes'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { formatDateTime } from '@/features/jobs/format'
 import { formatOffer, formatPrice } from '@/features/projects/format'
@@ -32,6 +33,7 @@ export default function InquiryPage() {
     enabled: UUID.test(id),
     refetchInterval: 10_000,
   })
+  usePageTitle(query.data?.listing.title)
 
   // Открытие помечает переписку прочитанной — обновим список
   const loaded = !!query.data

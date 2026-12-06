@@ -31,6 +31,7 @@ import {
   courseDirectionLabel,
 } from '@/constants/courses'
 import { ROUTES } from '@/constants/routes'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { CourseOutline } from '@/features/courses/CourseOutline'
 import { formatCoursePrice, formatHours, formatLessons } from '@/features/courses/format'
@@ -52,6 +53,7 @@ export default function CourseDetailPage() {
     queryFn: () => coursesService.get(id),
     enabled: UUID.test(id),
   })
+  usePageTitle(query.data?.title)
 
   if (!UUID.test(id) || query.data === null) {
     return (

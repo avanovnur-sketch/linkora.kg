@@ -22,6 +22,7 @@ import { SkeletonCard } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/Toast'
 import { EMPLOYMENT_LABELS, EXPERIENCE_LABELS } from '@/constants/jobs'
 import { ROUTES } from '@/constants/routes'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { ApplyModal } from '@/features/jobs/ApplyModal'
 import { FavoriteButton } from '@/features/jobs/FavoriteButton'
@@ -41,6 +42,7 @@ export default function JobDetailPage() {
     queryFn: () => jobsService.get(id),
     enabled: /^[0-9a-f-]{36}$/i.test(id),
   })
+  usePageTitle(query.data?.title)
 
   if (!/^[0-9a-f-]{36}$/i.test(id) || query.data === null) {
     return (

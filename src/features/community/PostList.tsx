@@ -29,9 +29,12 @@ export function PostSkeleton() {
 export function PostList({
   query,
   empty,
+  hideGroup,
 }: {
   query: UseInfiniteQueryResult<InfiniteData<Post[], unknown>, Error>
   empty: ReactNode
+  /** Не показывать «в группе …» (лента самой группы) */
+  hideGroup?: boolean
 }) {
   if (query.isPending) {
     return (
@@ -49,7 +52,7 @@ export function PostList({
   return (
     <div className="space-y-4">
       {posts.map((p) => (
-        <PostCard key={p.id} post={p} />
+        <PostCard key={p.id} post={p} hideGroup={hideGroup} />
       ))}
       {query.hasNextPage ? (
         <div className="flex justify-center pt-2">

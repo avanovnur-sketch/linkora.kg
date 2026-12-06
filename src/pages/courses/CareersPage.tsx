@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Card, EmptyState, PageHeader } from '@/components/ui/display'
 import { CAREER_PATHS, careerPath } from '@/constants/courses'
 import { ROUTES } from '@/constants/routes'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /** Карьерные карты: выбор профессии */
 export default function CareersPage() {
@@ -42,6 +43,7 @@ export default function CareersPage() {
 export function CareerPathPage() {
   const { id = '' } = useParams()
   const p = careerPath(id)
+  usePageTitle(p?.title)
 
   if (!p) {
     return (

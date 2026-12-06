@@ -21,6 +21,7 @@ import { SkeletonCard } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/Toast'
 import { categoryLabel, LICENSE_HINTS, LICENSE_LABELS } from '@/constants/projects'
 import { ROUTES } from '@/constants/routes'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { formatPublished } from '@/features/jobs/format'
 import { ContactSellerModal } from '@/features/projects/ContactSellerModal'
@@ -43,6 +44,7 @@ export default function ProjectDetailPage() {
     queryFn: () => projectsService.get(id),
     enabled: UUID.test(id),
   })
+  usePageTitle(query.data?.title)
 
   if (!UUID.test(id) || query.data === null) {
     return (

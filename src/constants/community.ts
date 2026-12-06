@@ -1,6 +1,41 @@
-import type { EventType, PostKind, ReactionKey } from '@/types/community'
+import type { EventType, GroupRole, GroupVisibility, PostKind, ReactionKey } from '@/types/community'
 
 export const FEED_PAGE_SIZE = 20
+export const GROUPS_PAGE_SIZE = 24
+export const MEMBERS_PAGE_SIZE = 30
+export const GROUP_NAME_MAX = 80
+export const GROUP_DESCRIPTION_MAX = 2000
+/** Адрес группы: латиница, цифры и дефис, 3–40 символов (как на сервере) */
+export const GROUP_SLUG_RE = /^[a-z0-9][a-z0-9-]{2,39}$/
+
+export const GROUP_VISIBILITY: Record<GroupVisibility, { label: string; hint: string }> = {
+  open: { label: 'Открытая', hint: 'Вступает любой. Публикации видны всем и попадают в общую ленту.' },
+  closed: { label: 'Закрытая', hint: 'Вступление по заявке. Публикации видят только участники.' },
+}
+
+export const GROUP_ROLE_LABELS: Record<GroupRole, string> = {
+  owner: 'Владелец',
+  admin: 'Администратор',
+  member: 'Участник',
+}
+
+/** Предложенный адрес группы из названия (транслитерация кириллицы) */
+export function slugFromName(name: string) {
+  const map: Record<string, string> = {
+    а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm',
+    н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sch',
+    ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya', ң: 'n', ө: 'o', ү: 'u',
+  }
+  return name
+    .toLowerCase()
+    .split('')
+    .map((ch) => map[ch] ?? ch)
+    .join('')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+    .replace(/-+$/, '')
+}
 export const POST_BODY_MAX = 5000
 export const POST_TITLE_MAX = 150
 export const POST_IMAGES_MAX = 6

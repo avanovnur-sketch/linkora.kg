@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { AnimatedWaves } from '@/components/ui/AnimatedWaves'
 import { BRAND } from '@/constants/brand'
 import { BadgeCheck, Layers, ShieldCheck } from 'lucide-react'
 import { Logo } from './Logo'
@@ -21,6 +22,7 @@ export function AuthLayout({ title, subtitle, children }: { title: ReactNode; su
           className="pointer-events-none absolute inset-0 opacity-[0.55] [background-image:radial-gradient(var(--border-strong)_1px,transparent_1px)] [background-size:22px_22px] [mask-image:linear-gradient(180deg,black,transparent_85%)]"
         />
         <div aria-hidden className="pointer-events-none absolute -left-24 top-1/3 size-[420px] rounded-full bg-primary/15 blur-3xl" />
+        <AnimatedWaves variant="ambient" className="absolute inset-x-0 bottom-0 h-1/2" />
         <Logo className="relative" />
         <div className="relative max-w-md">
           <h2 className="text-[34px] font-extrabold leading-[1.1]">
@@ -43,7 +45,8 @@ export function AuthLayout({ title, subtitle, children }: { title: ReactNode; su
         <p className="relative text-[13px] text-subtle">© {YEAR} {BRAND.name}</p>
       </aside>
 
-      <main className="flex flex-col">
+      <main className="relative flex flex-col">
+        <AnimatedWaves variant="ambient" className="fixed inset-x-0 bottom-0 -z-10 h-[30vh] lg:hidden" />
         <header className="flex items-center justify-between px-5 py-4 sm:px-8">
           <Logo className="lg:invisible" />
           <ThemeToggle />

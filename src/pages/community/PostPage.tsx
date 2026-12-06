@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/display'
 import { HistoryNav } from '@/components/ui/HistoryNav'
 import { ROUTES } from '@/constants/routes'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { CommentsSection } from '@/features/community/CommentsSection'
 import { CommunityProvider } from '@/features/community/CommunityProvider'
@@ -24,6 +25,7 @@ export default function PostPage() {
     queryFn: () => communityService.post(postId),
     retry: false,
   })
+  usePageTitle(query.data && (query.data.title || `Публикация · ${query.data.author.name}`))
 
   // Переход по ссылке «Комментарии» — прокрутить к ним после загрузки
   const loaded = query.isSuccess

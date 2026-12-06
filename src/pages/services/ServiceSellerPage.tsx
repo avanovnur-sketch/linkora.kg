@@ -6,6 +6,7 @@ import { Avatar, Card, EmptyState } from '@/components/ui/display'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import { ROUTES } from '@/constants/routes'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { RatingSummary } from '@/features/services/RatingStars'
 import { ReviewItem } from '@/features/services/ReviewItem'
@@ -25,6 +26,7 @@ export default function ServiceSellerPage() {
     queryFn: () => marketService.seller(username),
     enabled: !!username,
   })
+  usePageTitle(seller.data?.seller.name)
   const offers = useInfiniteQuery({
     queryKey: [...queryKeys.servicesSeller(username, user?.id ?? null), 'offers'],
     queryFn: ({ pageParam }) => marketService.search({ sellerUsername: username }, pageParam),

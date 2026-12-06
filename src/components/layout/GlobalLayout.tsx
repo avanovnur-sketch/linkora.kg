@@ -1,9 +1,11 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary'
+import { AnimatedWaves } from '@/components/ui/AnimatedWaves'
 import { PageSkeleton } from '@/components/ui/Skeleton'
 import { homeNavigation, type NavSection } from '@/config/navigation'
 import { useMessengerRealtime } from '@/features/messenger/useMessengerRealtime'
+import { useNotificationsRealtime } from '@/features/notifications/hooks'
 import { useLocalStorageState } from '@/hooks/useLocalStorageState'
 import { useNavigation } from '@/hooks/useNavigation'
 import { cn } from '@/lib/cn'
@@ -25,8 +27,9 @@ export function GlobalLayout() {
   const { pathname } = useLocation()
   const [prefs, setPrefs] = useLocalStorageState<LayoutPrefs>('layout', { mainExpanded: false, sectionHidden: false })
   const [searchOpen, setSearchOpen] = useState(false)
-  // Живые обновления чатов и счётчика непрочитанных — на всех страницах
+  // Живые обновления чатов, уведомлений и счётчиков непрочитанных — на всех страницах
   useMessengerRealtime()
+  useNotificationsRealtime()
 
   const openSearch = useCallback(() => setSearchOpen(true), [])
   const closeSearch = useCallback(() => setSearchOpen(false), [])
@@ -50,6 +53,8 @@ export function GlobalLayout() {
 
   return (
     <div className="app-shell min-h-dvh">
+      {/* Фоновые волны внизу экрана — на всех страницах, под контентом */}
+      <AnimatedWaves variant="ambient" className="fixed inset-x-0 bottom-0 -z-10 h-[38vh]" />
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-toast focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-fg"

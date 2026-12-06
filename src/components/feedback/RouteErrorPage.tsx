@@ -3,6 +3,7 @@ import { Home, RefreshCw } from 'lucide-react'
 import { Logo } from '@/components/layout/Logo'
 import { Button } from '@/components/ui/Button'
 import { ROUTES } from '@/constants/routes'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { logger } from '@/lib/logger'
 
 /** Страница ошибки маршрута: 404, сбой загрузки чанка, непредвиденное исключение */
@@ -13,6 +14,7 @@ export function RouteErrorPage() {
   const chunkError = error instanceof Error && /dynamically imported module|Importing a module script failed/i.test(error.message)
 
   if (!notFound) logger.error('Ошибка маршрута', { error })
+  usePageTitle(notFound ? 'Страница не найдена' : 'Ошибка')
 
   return (
     <div className="flex min-h-dvh flex-col">

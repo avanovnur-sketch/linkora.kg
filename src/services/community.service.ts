@@ -1,4 +1,4 @@
-import { FEED_PAGE_SIZE } from '@/constants/community'
+import { FEED_PAGE_SIZE, GROUPS_PAGE_SIZE, MEMBERS_PAGE_SIZE } from '@/constants/community'
 import { AppError, getErrorMessage } from '@/lib/errors'
 import { supabase } from '@/lib/supabase'
 import type {
@@ -6,6 +6,11 @@ import type {
   FeedTab,
   FollowStats,
   FollowUser,
+  Group,
+  GroupInput,
+  GroupMember,
+  GroupMemberAction,
+  MemberStatus,
   PopularTag,
   Post,
   PostComment,
@@ -116,5 +121,41 @@ export const communityService = {
   },
   followList(username: string, kind: 'followers' | 'following', offset = 0) {
     return rpc<FollowUser[]>(supabase.rpc('get_follow_list', { p_username: username, p_kind: kind, p_offset: offset, p_limit: 30 }))
+  },
+
+  // Группы
+  groups(scope: 'all' | 'mine', search: string, offset = 0) {
+    return rpc<Group[]>(
+      supabase.rpc('get_groups', { p_scope: scope, p_search: search || undefined, p_offset: offset, p_limit: GROUPS_PAGE_SIZE }),
+    )
+  },
+  group(slug: string) {
+    return rpc<Group>(supabase.rpc('get_group', { p_slug: slug }))
+  },
+  groupFeed(groupId: string, kind: PostKind | null, before?: string) {
+    return rpc<Post[]>(
+      supabase.rpc('get_group_feed', { p_group_id: groupId, p_kind: kind ?? undefined, p_before: before, p_limit: FEED_PAGE_SIZE }),
+    )
+  },
+  saveGroup(id: string | null, data: GroupInput) {
+    return rpc<Group>(supabase.rpc('save_group', { p_group_id: id ?? undefined, p_data: data as unknown as Json }))
+  },
+  async deleteGroup(id: string, userId: string) {
+    const images = await rpc<string[]>(supabase.rpc('delete_group', { p_group_id: id }))
+    if (images?.length) await storageService.removePaths('community', userId, images).catch(() => undefined)
+  },
+  joinGroup(id: string) {
+    return rpc<Group>(supabase.rpc('join_group', { p_group_id: id }))
+  },
+  leaveGroup(id: string) {
+    return rpc<Group>(supabase.rpc('leave_group', { p_group_id: id }))
+  },
+  groupMembers(groupId: string, status: MemberStatus, offset = 0) {
+    return rpc<GroupMember[]>(
+      supabase.rpc('get_group_members', { p_group_id: groupId, p_status: status, p_offset: offset, p_limit: MEMBERS_PAGE_SIZE }),
+    )
+  },
+  manageMember(groupId: string, userId: string, action: GroupMemberAction) {
+    return rpc<Group>(supabase.rpc('manage_group_member', { p_group_id: groupId, p_user_id: userId, p_action: action }))
   },
 }

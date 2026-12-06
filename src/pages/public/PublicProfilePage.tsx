@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import {
   Award,
   BadgeCheck,
@@ -19,10 +19,12 @@ import {
   Pencil,
   Phone,
   Plane,
+  Share2,
   Star,
   Trophy,
   Wallet,
 } from 'lucide-react'
+import { AnimatedProfileCover } from '@/components/ui/AnimatedWaves'
 import { BrandIcon, type Brand } from '@/components/ui/BrandIcon'
 import { Button, ButtonAnchor } from '@/components/ui/Button'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -30,12 +32,25 @@ import { HistoryNav } from '@/components/ui/HistoryNav'
 import { Avatar, Badge, Card, EmptyState } from '@/components/ui/display'
 import { PageSkeleton } from '@/components/ui/Skeleton'
 import { StarField } from '@/components/ui/StarField'
+import { useToast } from '@/components/ui/Toast'
 import { LINK_KEYS, type LinkKey } from '@/constants/options'
 import { ROUTES } from '@/constants/routes'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { FollowBar } from '@/features/community/Follow'
+import { SegmentTabs } from '@/features/community/SegmentTabs'
 import { UserPosts } from '@/features/community/UserPosts'
 import { LinkIcon } from '@/features/developer-profile/steps/LinksStep'
+import {
+  CoverControl,
+  ProfileCourses,
+  ProfileJobs,
+  ProfileProjects,
+  ProfileReviews,
+  ProfileServices,
+  ProfileStatsBar,
+} from '@/features/public-profile/ProfileExtras'
+import { useProfileStats } from '@/features/public-profile/useProfileStats'
 import { useI18n } from '@/i18n'
 import { getErrorMessage } from '@/lib/errors'
 import { queryKeys } from '@/lib/queryKeys'
@@ -44,6 +59,7 @@ import type { PublicProfile } from '@/types/public-profile'
 import { formatDate, formatMoney, formatMonthYear, formatPeriod } from '@/utils/format'
 
 type Loaded = Extract<PublicProfile, { restricted: false }>
+type ProfileTab = 'overview' | 'portfolio' | 'services' | 'projects' | 'courses' | 'jobs' | 'reviews' | 'posts'
 
 export default function PublicProfilePage() {
   const { username = '' } = useParams()
@@ -54,6 +70,8 @@ export default function PublicProfilePage() {
     queryKey: queryKeys.publicProfile(username.toLowerCase(), viewerId),
     queryFn: () => profileService.getPublicProfile(username.toLowerCase()),
   })
+  const titleProfile = query.data && !query.data.restricted ? query.data.profile : null
+  usePageTitle(titleProfile && (titleProfile.display_name || `@${titleProfile.username}`))
   const state = query.isPending
     ? ({ status: 'loading' } as const)
     : query.isError
@@ -108,6 +126,39 @@ function ProfileView({ data }: { data: Loaded }) {
   const devTelegram = links.telegram || data.social_accounts?.find((s) => s.provider === 'telegram')?.username || undefined
   const linkKeys = LINK_KEYS.filter((k) => links[k] && k !== 'telegram')
   const socials = (data.social_accounts ?? []).filter((s) => s.provider !== 'telegram')
+  const github = data.social_accounts?.find((s) => s.provider === 'github' && s.repos?.length)
+  const portfolioCount = data.portfolio?.length ?? 0
+
+  // Вкладки показываются только для разделов, где есть что смотреть
+  const hasOverview = !!(
+    d?.about ||
+    data.experience?.length ||
+    d?.no_commercial_experience ||
+    data.education?.length ||
+    data.certificates?.length ||
+    data.achievements?.length
+  )
+  const { user } = useAuth()
+  const stats = useProfileStats(p.username).data ?? null
+  const tabs = [
+    hasOverview && { id: 'overview' as const, label: 'Обзор' },
+    (portfolioCount > 0 || github) && { id: 'portfolio' as const, label: portfolioCount > 0 ? `Портфолио · ${portfolioCount}` : 'Портфолио' },
+    stats?.services && { id: 'services' as const, label: `Услуги · ${stats.services}` },
+    stats?.projects && { id: 'projects' as const, label: `Проекты · ${stats.projects}` },
+    stats?.courses_taught && { id: 'courses' as const, label: `Курсы · ${stats.courses_taught}` },
+    stats?.jobs_open && { id: 'jobs' as const, label: `Вакансии · ${stats.jobs_open}` },
+    stats?.reviews && { id: 'reviews' as const, label: `Отзывы · ${stats.reviews}` },
+    { id: 'posts' as const, label: 'Публикации' },
+  ].filter(Boolean) as Array<{ id: ProfileTab; label: string }>
+  const [params, setParams] = useSearchParams()
+  const rawTab = params.get('tab')
+  const tab: ProfileTab = tabs.find((x) => x.id === rawTab)?.id ?? tabs[0].id
+  const setTab = (id: ProfileTab) => {
+    const next = new URLSearchParams(params)
+    if (id === tabs[0].id) next.delete('tab')
+    else next.set('tab', id)
+    setParams(next, { replace: true })
+  }
 
   return (
     <div className="space-y-6 animate-slide-up">
@@ -120,9 +171,20 @@ function ProfileView({ data }: { data: Loaded }) {
         </div>
       )}
 
-      <Card className="relative overflow-hidden">
-        <div aria-hidden className="h-28 bg-[linear-gradient(120deg,var(--primary-soft),transparent_70%)] sm:h-32" />
-        <div className="px-5 pb-6 sm:px-8">
+      <Card className="group relative overflow-hidden">
+        <div className="relative">
+          {p.cover_path ? (
+            <img src={profileService.coverUrl(p.cover_path)} alt="" className="h-28 w-full object-cover sm:h-40" />
+          ) : (
+            <AnimatedProfileCover className="h-28 sm:h-32" />
+          )}
+          {data.is_owner && user && (
+            <div className="absolute right-3 top-3">
+              <CoverControl userId={user.id} hasCover={!!p.cover_path} />
+            </div>
+          )}
+        </div>
+        <div className="relative px-5 pb-6 sm:px-8">
           <div className="-mt-12 flex flex-col gap-4 sm:flex-row sm:items-end">
             <Avatar src={p.avatar_url} name={name} size={104} square={!isDev} className="ring-4 ring-surface" />
             <div className="min-w-0 flex-1 sm:pb-1">
@@ -169,57 +231,24 @@ function ProfileView({ data }: { data: Loaded }) {
             </div>
           )}
 
-          <div className="mt-5">
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
             <FollowBar username={p.username} isOwner={data.is_owner} />
+            <ShareProfile username={p.username} name={name} />
           </div>
         </div>
       </Card>
 
+      {stats && <ProfileStatsBar stats={stats} />}
+
+      {tabs.length > 1 && <SegmentTabs label="Разделы профиля" tabs={tabs} value={tab} onChange={setTab} className="w-fit" />}
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
+          {tab === 'overview' && (
+            <>
           {d?.about && (
             <Section title="О себе">
               <p className="whitespace-pre-line leading-relaxed text-muted">{d.about}</p>
-            </Section>
-          )}
-
-          {data.portfolio && data.portfolio.length > 0 && (
-            <Section title="Портфолио" icon={<FolderKanban className="size-[18px]" />}>
-              <div className="grid gap-4 sm:grid-cols-2">
-                {data.portfolio.map((pr) => (
-                  <article key={pr.id} className="overflow-hidden rounded-xl border border-border">
-                    {pr.screenshots?.[0] ? (
-                      <img src={pr.screenshots[0]} alt="" className="aspect-video w-full object-cover" loading="lazy" />
-                    ) : (
-                      <div className="grid aspect-video place-items-center bg-surface-2 text-subtle">
-                        <FolderKanban className="size-8" />
-                      </div>
-                    )}
-                    <div className="p-4">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <h3 className="font-semibold">{pr.title}</h3>
-                        <Badge>{t.options.projectType[pr.project_type]}</Badge>
-                      </div>
-                      {pr.description && <p className="mt-1 line-clamp-3 text-[13px] text-muted">{pr.description}</p>}
-                      {pr.technologies && pr.technologies.length > 0 && (
-                        <div className="mt-2 flex flex-wrap gap-1">
-                          {pr.technologies.slice(0, 6).map((tech) => (
-                            <span key={tech} className="rounded-md bg-surface-2 px-1.5 py-0.5 text-[11.5px] text-muted">
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                      <div className="mt-3 flex gap-3 text-[13px]">
-                        {pr.demo_url && <ExtLink href={pr.demo_url}>Демо</ExtLink>}
-                        {pr.github_url && <ExtLink href={pr.github_url}>GitHub</ExtLink>}
-                        {pr.figma_url && <ExtLink href={pr.figma_url}>Figma</ExtLink>}
-                        {pr.video_url && <ExtLink href={pr.video_url}>Видео</ExtLink>}
-                      </div>
-                    </div>
-                  </article>
-                ))}
-              </div>
             </Section>
           )}
 
@@ -282,6 +311,50 @@ function ProfileView({ data }: { data: Loaded }) {
             </Section>
           )}
 
+            </>
+          )}
+          {tab === 'portfolio' && (
+            <>
+          {data.portfolio && data.portfolio.length > 0 && (
+            <Section title="Портфолио" icon={<FolderKanban className="size-[18px]" />}>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {data.portfolio.map((pr) => (
+                  <article key={pr.id} className="overflow-hidden rounded-xl border border-border">
+                    {pr.screenshots?.[0] ? (
+                      <img src={pr.screenshots[0]} alt="" className="aspect-video w-full object-cover" loading="lazy" />
+                    ) : (
+                      <div className="grid aspect-video place-items-center bg-surface-2 text-subtle">
+                        <FolderKanban className="size-8" />
+                      </div>
+                    )}
+                    <div className="p-4">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <h3 className="font-semibold">{pr.title}</h3>
+                        <Badge>{t.options.projectType[pr.project_type]}</Badge>
+                      </div>
+                      {pr.description && <p className="mt-1 line-clamp-3 text-[13px] text-muted">{pr.description}</p>}
+                      {pr.technologies && pr.technologies.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-1">
+                          {pr.technologies.slice(0, 6).map((tech) => (
+                            <span key={tech} className="rounded-md bg-surface-2 px-1.5 py-0.5 text-[11.5px] text-muted">
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      <div className="mt-3 flex gap-3 text-[13px]">
+                        {pr.demo_url && <ExtLink href={pr.demo_url}>Демо</ExtLink>}
+                        {pr.github_url && <ExtLink href={pr.github_url}>GitHub</ExtLink>}
+                        {pr.figma_url && <ExtLink href={pr.figma_url}>Figma</ExtLink>}
+                        {pr.video_url && <ExtLink href={pr.video_url}>Видео</ExtLink>}
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </Section>
+          )}
+
           {data.social_accounts?.find((s) => s.provider === 'github' && s.repos?.length) && (
             <Section title="Репозитории GitHub" icon={<BrandIcon brand="github" className="size-[18px]" />}>
               <ul className="grid gap-2 sm:grid-cols-2">
@@ -306,10 +379,19 @@ function ProfileView({ data }: { data: Loaded }) {
             </Section>
           )}
 
-          <UserPosts username={p.username} isOwner={data.is_owner} />
+            </>
+          )}
+          {tab === 'services' && <ProfileServices username={p.username} />}
+          {tab === 'projects' && <ProfileProjects username={p.username} />}
+          {tab === 'courses' && <ProfileCourses username={p.username} />}
+          {tab === 'jobs' && <ProfileJobs username={p.username} />}
+          {tab === 'reviews' && <ProfileReviews username={p.username} />}
+          {tab === 'posts' && <UserPosts username={p.username} isOwner={data.is_owner} />}
         </div>
 
         <aside className="space-y-6">
+          {data.is_owner && <ProfileCompleteness data={data} telegram={devTelegram} editTo={isDev ? ROUTES.developerProfile : ROUTES.companyProfile} />}
+
           {data.skills && data.skills.length > 0 && (
             <Section title="Навыки">
               <ul className="space-y-2.5">
@@ -525,6 +607,82 @@ function ContactsSection({
         </p>
       )}
     </Section>
+  )
+}
+
+/** «Поделиться»: системное меню на телефоне, иначе копирование ссылки */
+function ShareProfile({ username, name }: { username: string; name: string }) {
+  const toast = useToast()
+  const share = async () => {
+    const url = `${window.location.origin}${ROUTES.publicProfile(username)}`
+    if (navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+      try {
+        await navigator.share({ title: `${name} — Linkora`, url })
+      } catch {
+        // пользователь закрыл меню
+      }
+      return
+    }
+    navigator.clipboard.writeText(url).then(
+      () => toast.success('Ссылка на профиль скопирована'),
+      () => toast.error('Не удалось скопировать ссылку'),
+    )
+  }
+  return (
+    <Button variant="outline" size="sm" onClick={share}>
+      <Share2 className="size-4" /> Поделиться
+    </Button>
+  )
+}
+
+/** Насколько заполнен профиль — видит только владелец, с подсказками, что добавить */
+function ProfileCompleteness({ data, telegram, editTo }: { data: Loaded; telegram?: string; editTo: string }) {
+  const p = data.profile
+  const d = data.developer
+  const c = data.company
+  const checks: Array<[boolean, string]> =
+    p.account_type === 'developer'
+      ? [
+          [!!p.avatar_url, 'фото'],
+          [!!d?.headline, 'заголовок профиля'],
+          [!!d?.short_bio, 'короткое описание'],
+          [!!d?.about, 'раздел «О себе»'],
+          [(data.skills?.length ?? 0) >= 3, 'хотя бы 3 навыка'],
+          [(data.portfolio?.length ?? 0) > 0, 'работу в портфолио'],
+          [!!(data.experience?.length || data.education?.length), 'опыт или образование'],
+          [!!telegram, 'Telegram для связи'],
+          [!!(p.city || p.country), 'город'],
+        ]
+      : [
+          [!!p.avatar_url, 'логотип'],
+          [!!c?.short_description, 'описание компании'],
+          [!!c?.website, 'сайт'],
+          [!!(c?.telegram || c?.phone), 'телефон или Telegram'],
+          [!!c?.contact_email, 'почту для связи'],
+          [!!(p.city || p.country), 'город'],
+        ]
+  const done = checks.filter(([ok]) => ok).length
+  const percent = Math.round((done / checks.length) * 100)
+  if (percent === 100) return null
+  const missing = checks.filter(([ok]) => !ok).map(([, label]) => label)
+
+  return (
+    <Card className="p-5">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-[15px] font-bold">Профиль заполнен</h2>
+        <span className="text-sm font-semibold text-primary">{percent}%</span>
+      </div>
+      <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-full rounded-full bg-primary transition-[width] duration-700" style={{ width: `${percent}%` }} />
+      </div>
+      <p className="mt-3 text-[13px] text-muted">
+        Добавьте {missing.slice(0, 3).join(', ')}
+        {missing.length > 3 && ` и ещё ${missing.length - 3}`} — так профиль чаще находят и ему больше доверяют.
+      </p>
+      <Link to={editTo} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+        <Pencil className="size-4" /> Заполнить
+      </Link>
+    </Card>
   )
 }
 

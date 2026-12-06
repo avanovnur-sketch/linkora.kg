@@ -75,7 +75,7 @@ export function CommentsSection({ post }: { post: Post }) {
     }
   }
 
-  const canDelete = (c: PostComment) => c.is_mine || post.is_mine || isMod
+  const canDelete = (c: PostComment) => c.is_mine || post.is_mine || isMod || post.can_moderate
   const isQuestion = post.kind === 'question'
 
   const renderComment = (c: PostComment, isReply: boolean) => (

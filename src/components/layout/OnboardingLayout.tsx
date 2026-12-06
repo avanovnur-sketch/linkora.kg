@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { LogOut } from 'lucide-react'
+import { AnimatedWaves } from '@/components/ui/AnimatedWaves'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { Logo } from './Logo'
@@ -9,6 +10,7 @@ export function OnboardingLayout({ title, subtitle, children }: { title: ReactNo
   const { signOut } = useAuth()
   return (
     <div className="min-h-dvh">
+      <AnimatedWaves variant="ambient" className="fixed inset-x-0 bottom-0 -z-10 h-[38vh]" />
       <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Logo />

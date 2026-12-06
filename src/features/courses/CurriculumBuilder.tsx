@@ -517,7 +517,7 @@ function QuizEditor({ value, onChange }: { value: DraftQuestion[]; onChange: (v:
             <div key={oi} className="flex items-center gap-2">
               <input
                 type="checkbox"
-                className="size-4 shrink-0 accent-[var(--color-primary)]"
+                className="size-4 shrink-0 accent-[var(--primary)]"
                 checked={q.correct.includes(oi)}
                 onChange={() =>
                   update(i, { correct: q.correct.includes(oi) ? q.correct.filter((c) => c !== oi) : [...q.correct, oi] })

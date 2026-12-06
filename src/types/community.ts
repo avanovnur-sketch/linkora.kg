@@ -46,6 +46,10 @@ export type PostCore = {
   my_reaction: ReactionKey | null
   bookmarked: boolean
   is_mine: boolean
+  /** Группа, в которой опубликовано (null — общая лента) */
+  group: GroupBrief | null
+  /** Зритель может удалить: модератор или администратор группы */
+  can_moderate: boolean
   accepted_comment_id: string | null
   poll: Poll | null
   event: PostEvent | null
@@ -90,6 +94,50 @@ export type PostInput = {
   event_location?: string
   event_url?: string
   repost_of?: string
+  group_id?: string
+}
+
+export type GroupVisibility = 'open' | 'closed'
+/** Положение в группе: роль активного участника, заявка или блокировка */
+export type GroupState = 'owner' | 'admin' | 'member' | 'pending' | 'banned'
+export type GroupRole = 'owner' | 'admin' | 'member'
+export type MemberStatus = 'active' | 'pending' | 'banned'
+export type GroupMemberAction = 'approve' | 'decline' | 'remove' | 'ban' | 'unban' | 'make_admin' | 'remove_admin' | 'transfer'
+
+export type GroupBrief = { id: string; slug: string; name: string; avatar: string | null; visibility: GroupVisibility }
+
+export type Group = {
+  id: string
+  slug: string
+  name: string
+  description: string
+  tags: string[]
+  /** Пути в бакете community */
+  avatar: string | null
+  cover: string | null
+  visibility: GroupVisibility
+  owner: UserCard
+  created_at: string
+  members_count: number
+  posts_count: number
+  my_state: GroupState | null
+  /** Только для администраторов группы */
+  pending_count: number | null
+  can_post: boolean
+  can_view_posts: boolean
+  is_moderator: boolean
+}
+
+export type GroupMember = UserCard & { role: GroupRole; status: MemberStatus; since: string }
+
+export type GroupInput = {
+  slug?: string
+  name: string
+  description: string
+  tags: string[]
+  avatar: string | null
+  cover: string | null
+  visibility: GroupVisibility
 }
 
 export type FollowStats = {

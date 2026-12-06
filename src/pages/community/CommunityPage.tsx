@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Bookmark, CalendarDays, FolderGit2, Hash, HelpCircle, Newspaper, PenSquare, X } from 'lucide-react'
+import { Bookmark, CalendarDays, FolderGit2, Hash, HelpCircle, Newspaper, PenSquare, UsersRound, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Avatar, Card, EmptyState } from '@/components/ui/display'
 import { FEED_PAGE_SIZE, POST_KIND_PLURAL } from '@/constants/community'
@@ -167,6 +167,9 @@ function Feed() {
           <Card className="p-2">
             <Link to={ROUTES.communityEvents} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-surface-2">
               <CalendarDays className="size-4 text-primary" /> События и хакатоны
+            </Link>
+            <Link to={ROUTES.communityGroups} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-surface-2">
+              <UsersRound className="size-4 text-primary" /> Группы
             </Link>
             {!isGuest && (
               <Link to={ROUTES.communitySaved} className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-surface-2">

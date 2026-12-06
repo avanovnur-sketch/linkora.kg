@@ -10,6 +10,7 @@ import { Modal } from '@/components/ui/Modal'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/Toast'
 import { ROUTES } from '@/constants/routes'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { PRICE_TYPE_LABELS } from '@/constants/services'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { formatDateTime } from '@/features/jobs/format'
@@ -36,6 +37,7 @@ export default function OrderPage() {
     enabled: UUID.test(id),
     refetchInterval: 10_000,
   })
+  usePageTitle(query.data && `Заказ №${query.data.number}`)
 
   // Открытие помечает заказ прочитанным — обновим список
   const loaded = !!query.data

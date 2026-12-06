@@ -15,7 +15,7 @@ export const communityNavigation: NavSection = {
         { id: 'feed', label: 'Лента', to: ROUTES.community, icon: Newspaper, end: true },
         { id: 'events', label: 'События и хакатоны', to: ROUTES.communityEvents, icon: CalendarDays },
         { id: 'saved', label: 'Закладки', to: ROUTES.communitySaved, icon: Bookmark, auth: true },
-        { id: 'groups', label: 'Группы', icon: UsersRound, soon: 'Скоро' },
+        { id: 'groups', label: 'Группы', to: ROUTES.communityGroups, icon: UsersRound },
       ],
     },
   ],

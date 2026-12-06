@@ -28,6 +28,7 @@ import { validateFileSync } from '@/services/storage.service'
 import type { EventType, Post, PostInput, PostKind } from '@/types/community'
 import { usePostCache } from './cache'
 import type { ComposerRequest } from './context'
+import { GroupAvatar } from './GroupAvatar'
 import { RepostPreview } from './PostCard'
 
 const KIND_ICONS = { post: Newspaper, question: HelpCircle, event: CalendarDays, showcase: FolderGit2 } as const
@@ -50,6 +51,7 @@ export function PostComposer({ request, onClose }: { request: ComposerRequest; o
   const editing: Post | null = request.mode === 'edit' ? request.post : null
   const reposting = request.mode === 'repost' ? request.post : editing?.repost_of && 'kind' in editing.repost_of ? editing.repost_of : null
   const isRepost = request.mode === 'repost' || !!editing?.repost_of
+  const group = request.mode === 'new' ? request.group : (editing?.group ?? null)
 
   const [kind, setKind] = useState<PostKind>(editing?.kind ?? (request.mode === 'new' ? (request.kind ?? 'post') : 'post'))
   const [title, setTitle] = useState(editing?.title ?? '')
@@ -119,6 +121,7 @@ export function PostComposer({ request, onClose }: { request: ComposerRequest; o
     if (cleanTags.length > POST_TAGS_MAX) return `Не больше ${POST_TAGS_MAX} тегов`
 
     const base: PostInput = { kind, body: body.trim(), tags: cleanTags, images: images.map((i) => i.path) }
+    if (request.mode === 'new' && request.group) base.group_id = request.group.id
     if (kind !== 'post' && title.trim().length < 3) return 'Заголовок — от 3 до 150 символов'
     if (kind === 'post') {
       const input: PostInput = { ...base, link_url: link.trim() }
@@ -189,6 +192,16 @@ export function PostComposer({ request, onClose }: { request: ComposerRequest; o
     >
       <form id="post-composer" onSubmit={submit} className="space-y-4">
         {error && <Alert tone="danger">{error}</Alert>}
+
+        {group && (
+          <p className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-[13px] text-muted">
+            <GroupAvatar group={group} size={22} />
+            <span className="min-w-0 truncate">
+              В группе <b className="text-fg">{group.name}</b>
+              {group.visibility === 'closed' && ' · увидят только участники'}
+            </span>
+          </p>
+        )}
 
         {!editing && !isRepost && (
           <div role="tablist" aria-label="Вид публикации" className="grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1 sm:grid-cols-4">

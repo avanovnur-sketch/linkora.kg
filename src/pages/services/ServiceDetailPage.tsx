@@ -7,6 +7,7 @@ import { Alert, Avatar, Badge, Card, EmptyState } from '@/components/ui/display'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import { ROUTES } from '@/constants/routes'
+import { usePageTitle } from '@/hooks/usePageTitle'
 import { OFFER_STATUS_LABELS, PRICE_TYPE_LABELS, SERVICE_KIND_LABELS, serviceCategoryLabel } from '@/constants/services'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { formatPublished } from '@/features/jobs/format'
@@ -31,6 +32,7 @@ export default function ServiceDetailPage() {
     queryFn: () => marketService.get(id),
     enabled: UUID.test(id),
   })
+  usePageTitle(query.data?.title)
 
   if (!UUID.test(id) || query.data === null) {
     return (

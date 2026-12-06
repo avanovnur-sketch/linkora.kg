@@ -11,6 +11,7 @@ import {
   type Viewer,
 } from '@/config/navigation'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { useUnreadNotifications } from '@/features/notifications/hooks'
 import { queryKeys } from '@/lib/queryKeys'
 import { messengerService } from '@/services/messenger.service'
 
@@ -31,8 +32,8 @@ export function useNavigation() {
 }
 
 /**
- * Значения счётчиков в меню: непрочитанные сообщения (обновляются через Realtime,
- * плюс страховочный опрос раз в минуту). Уведомления появятся позже.
+ * Значения счётчиков в меню: непрочитанные сообщения и уведомления
+ * (обновляются через Realtime, плюс страховочный опрос раз в минуту).
  */
 export function useNavBadges(): Partial<Record<BadgeKey, number>> {
   const { user } = useAuth()
@@ -43,5 +44,6 @@ export function useNavBadges(): Partial<Record<BadgeKey, number>> {
     staleTime: 15_000,
     refetchInterval: 60_000,
   })
-  return useMemo(() => ({ messages: user ? (data ?? 0) : 0 }), [data, user])
+  const notifications = useUnreadNotifications()
+  return useMemo(() => ({ messages: user ? (data ?? 0) : 0, notifications }), [data, user, notifications])
 }
