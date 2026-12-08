@@ -6,6 +6,7 @@ import { PageSkeleton } from '@/components/ui/Skeleton'
 import { homeNavigation, type NavSection } from '@/config/navigation'
 import { useMessengerRealtime } from '@/features/messenger/useMessengerRealtime'
 import { useNotificationsRealtime } from '@/features/notifications/hooks'
+import { useAppUpdate } from '@/hooks/useAppUpdate'
 import { useLocalStorageState } from '@/hooks/useLocalStorageState'
 import { useNavigation } from '@/hooks/useNavigation'
 import { cn } from '@/lib/cn'
@@ -30,6 +31,8 @@ export function GlobalLayout() {
   // Живые обновления чатов, уведомлений и счётчиков непрочитанных — на всех страницах
   useMessengerRealtime()
   useNotificationsRealtime()
+  // После деплоя открытая вкладка сама перейдёт на новую версию при следующем переходе
+  useAppUpdate()
 
   const openSearch = useCallback(() => setSearchOpen(true), [])
   const closeSearch = useCallback(() => setSearchOpen(false), [])
