@@ -20,6 +20,7 @@ import {
   ShoppingBag,
   Store,
   UserRound,
+  UserSearch,
   UsersRound,
 } from 'lucide-react'
 import { AnimatedWaves } from '@/components/ui/AnimatedWaves'
@@ -245,8 +246,8 @@ const COMPANY_ACTIONS: QuickAction[] = [
   { to: ROUTES.jobsCandidates, icon: UsersRound, label: 'Кандидаты', hint: 'Отклики на вакансии' },
   { to: ROUTES.services, icon: Search, label: 'Найти исполнителя', hint: 'Каталог услуг' },
   { to: ROUTES.projects, icon: Store, label: 'Купить проект', hint: 'Готовые решения' },
+  { to: ROUTES.people, icon: UserSearch, label: 'Найти специалиста', hint: 'Поиск по навыкам и городу' },
   { to: ROUTES.community, icon: PenSquare, label: 'Написать пост', hint: 'Расскажите о компании' },
-  { to: ROUTES.coursesNew, icon: BookOpen, label: 'Создать курс', hint: 'Обучайте специалистов' },
 ]
 
 function CompletenessCard({ percent, items, isDev }: { percent: number; items: CompletenessItem[]; isDev: boolean }) {

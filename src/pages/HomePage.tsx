@@ -266,6 +266,33 @@ export default function HomePage() {
             </Reveal>
           ))}
         </div>
+
+        {/* Поиск людей — сквозной каталог поверх профилей */}
+        <Reveal>
+          <div className="mt-4 flex flex-col gap-5 rounded-2xl border border-border bg-surface p-6 sm:flex-row sm:items-center">
+            <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#4f6bff] to-[#8b3dff] text-white shadow-lg">
+              <Search className="size-[22px]" />
+            </span>
+            <div className="flex-1">
+              <h3 className="text-lg font-bold">Специалисты и компании</h3>
+              <p className="mt-1 text-sm leading-relaxed text-muted">
+                Каталог профилей с фильтрами по навыкам, специализации, городу и сфере. Скрытые настройками приватности данные в поиск не попадают.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link to={ROUTES.people}>
+                <Button size="sm">
+                  <UserRound className="size-4" /> Специалисты
+                </Button>
+              </Link>
+              <Link to={ROUTES.peopleCompanies}>
+                <Button size="sm" variant="outline">
+                  <Building2 className="size-4" /> Компании
+                </Button>
+              </Link>
+            </div>
+          </div>
+        </Reveal>
       </section>
 
       {/* ── Как это работает ── */}

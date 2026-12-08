@@ -8,6 +8,7 @@ import { dashboardNavigation } from './dashboard.navigation'
 import { developerNavigation } from './developer.navigation'
 import { jobsNavigation } from './jobs.navigation'
 import { messengerNavigation } from './messenger.navigation'
+import { peopleNavigation } from './people.navigation'
 import { projectsNavigation } from './projects.navigation'
 import { servicesNavigation } from './services.navigation'
 import type { Access, AppRole, NavGroup, NavItem, NavSection } from './types'
@@ -31,6 +32,7 @@ export const homeNavigation: NavSection = {
 export const PLATFORM_SECTIONS: NavSection[] = [
   homeNavigation,
   jobsNavigation,
+  peopleNavigation,
   projectsNavigation,
   servicesNavigation,
   academyNavigation,

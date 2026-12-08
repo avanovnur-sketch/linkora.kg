@@ -25,6 +25,8 @@ export const ROUTES = {
   companyProfile: '/company/profile',
 
   // Разделы платформы
+  people: '/people',
+  peopleCompanies: '/people/companies',
   jobs: '/jobs',
   jobDetail: (id: string) => `/jobs/${encodeURIComponent(id)}`,
   jobEdit: (id: string) => `/jobs/${encodeURIComponent(id)}/edit`,

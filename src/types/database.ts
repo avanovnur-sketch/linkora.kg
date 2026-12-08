@@ -498,6 +498,23 @@ export type Database = {
       has_role: { Args: { p_role: Enums_['app_role']; p_user_id: string }; Returns: boolean }
       is_admin: { Args: never; Returns: boolean }
       search_jobs: { Args: SearchJobsArgs; Returns: Json }
+      search_people: {
+        Args: {
+          p_type: Enums_['account_type']
+          p_query?: string
+          p_specializations?: string[]
+          p_skills?: string[]
+          p_work_statuses?: string[]
+          p_work_formats?: string[]
+          p_activities?: Enums_['company_activity'][]
+          p_city?: string
+          p_verified_only?: boolean
+          p_sort?: 'new' | 'name'
+          p_limit?: number
+          p_offset?: number
+        }
+        Returns: Json
+      }
       get_job: { Args: { p_job_id: string }; Returns: Json }
       apply_to_job: { Args: { p_job_id: string; p_cover_letter?: string; p_contact?: string }; Returns: string }
       withdraw_application: { Args: { p_application_id: string }; Returns: undefined }

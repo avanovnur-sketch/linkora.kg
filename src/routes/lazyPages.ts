@@ -23,6 +23,7 @@ export const CompanyProfilePage = lazy(() => import('@/pages/dashboard/simplePag
 export const TermsPage = lazy(() => import('@/pages/legal/LegalPages').then((m) => ({ default: m.TermsPage })))
 export const PrivacyPolicyPage = lazy(() => import('@/pages/legal/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage })))
 
+export const PeoplePage = lazy(() => import('@/pages/people/PeoplePage'))
 export const JobsCatalogPage = lazy(() => import('@/pages/jobs/JobsCatalogPage'))
 export const JobDetailPage = lazy(() => import('@/pages/jobs/JobDetailPage'))
 export const FavoriteJobsPage = lazy(() => import('@/pages/jobs/FavoriteJobsPage'))

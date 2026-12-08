@@ -14,6 +14,8 @@ export const queryKeys = {
   // Вакансии. Общий префикс 'jobs' — чтобы сбрасывать всё разом после изменений.
   jobsAll: () => ['jobs'] as const,
   jobsSearch: (filters: unknown, viewerId: string | null) => ['jobs', 'search', filters, viewerId] as const,
+  peopleSearch: (type: 'developer' | 'company', filters: unknown, viewerId: string | null) =>
+    ['people', type, filters, viewerId] as const,
   jobsFavorites: (userId: string) => ['jobs', 'favorites', userId] as const,
   jobsCompany: (username: string) => ['jobs', 'company', username] as const,
   job: (id: string, viewerId: string | null) => ['jobs', 'detail', id, viewerId] as const,

@@ -53,6 +53,8 @@ export const router = createBrowserRouter([
         element: <GlobalLayout />,
         children: [
           { path: ROUTES.home, element: <P.HomePage /> },
+          { path: ROUTES.people, element: <P.PeoplePage type="developer" />, handle: t('Специалисты') },
+          { path: ROUTES.peopleCompanies, element: <P.PeoplePage type="company" />, handle: t('Компании') },
           { path: ROUTES.jobs, element: <P.JobsCatalogPage />, handle: t('Вакансии') },
           { path: '/jobs/:id', element: <P.JobDetailPage />, handle: t('Вакансия') },
           { path: ROUTES.projects, element: <P.ProjectsCatalogPage />, handle: t('Готовые проекты') },
