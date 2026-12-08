@@ -61,7 +61,7 @@ export default function ProjectsCatalogPage() {
             <Layers className="size-6" />
           </span>
           <div>
-            <h1 className="text-2xl font-bold sm:text-[28px]">Проекты</h1>
+            <h1 className="text-2xl font-bold sm:text-[28px]">Готовые проекты</h1>
             <p className="mt-1 max-w-2xl text-muted">
               Готовые сайты, приложения, шаблоны и UI-киты от разработчиков — с демо, лицензией и условиями передачи кода.
             </p>

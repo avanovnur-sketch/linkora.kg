@@ -1,0 +1,36 @@
+# Linkora
+User-agent: *
+Allow: /
+
+# Личные и служебные разделы — не для поиска
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /messages
+Disallow: /onboarding
+Disallow: /auth/
+Disallow: /reset-password
+Disallow: /developer/
+Disallow: /company/
+Disallow: /jobs/my
+Disallow: /jobs/new
+Disallow: /jobs/favorites
+Disallow: /jobs/applications
+Disallow: /jobs/candidates
+Disallow: /projects/my
+Disallow: /projects/new
+Disallow: /projects/favorites
+Disallow: /projects/inquiries
+Disallow: /services/my
+Disallow: /services/new
+Disallow: /services/favorites
+Disallow: /services/cart
+Disallow: /services/orders
+Disallow: /courses/new
+Disallow: /courses/my-learning
+Disallow: /courses/teaching
+Disallow: /community/saved
+Disallow: /*/edit
+Disallow: /courses/*/students
+Disallow: /courses/*/learn/
+
+Sitemap: https://linkora-kg.vercel.app/sitemap.xml

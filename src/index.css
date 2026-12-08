@@ -189,6 +189,9 @@
   body {
     @apply bg-bg text-fg font-sans;
     font-feature-settings: 'cv11', 'ss01';
+    /* iPhone в горизонтальном положении: не заходим под «чёлку» */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
   h1, h2, h3, h4 {
     @apply font-display tracking-tight;
