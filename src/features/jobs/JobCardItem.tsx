@@ -4,12 +4,19 @@ import { Avatar, Badge, Card } from '@/components/ui/display'
 import { APPLICATION_STATUS_FOR_APPLICANT, APPLICATION_STATUS_TONES, EMPLOYMENT_LABELS, EXPERIENCE_LABELS } from '@/constants/jobs'
 import { ROUTES } from '@/constants/routes'
 import { useI18n } from '@/i18n'
+import { cn } from '@/lib/cn'
 import type { JobCard } from '@/types/jobs'
 import { FavoriteButton } from './FavoriteButton'
 import { formatLocation, formatPublished, formatSalary } from './format'
+import { computeJobMatch, matchTone, useMySkillSet } from './useJobMatch'
 
 export function JobCardItem({ job }: { job: JobCard }) {
   const { t } = useI18n()
+  const mySkills = useMySkillSet()
+  const match = computeJobMatch(job.skills, mySkills)
+  const matchedSet = new Set(match?.matched ?? [])
+  // Сначала навыки, которые у специалиста уже есть
+  const skills = match ? [...match.matched, ...match.missing] : job.skills
   const location = formatLocation(job)
   const closed = job.status === 'closed'
 
@@ -24,6 +31,13 @@ export function JobCardItem({ job }: { job: JobCard }) {
               </Link>
             </h3>
             {closed && <Badge tone="warning">Закрыта</Badge>}
+            {match && match.percent > 0 && (
+              <Badge tone={matchTone(match.percent)}>
+                <span title={`Есть ${match.matched.length} из ${job.skills.length} навыков вакансии`}>
+                  Подходит на {match.percent}%
+                </span>
+              </Badge>
+            )}
             {job.my_application_status && (
               <Badge tone={APPLICATION_STATUS_TONES[job.my_application_status]}>
                 {APPLICATION_STATUS_FOR_APPLICANT[job.my_application_status]}
@@ -58,16 +72,20 @@ export function JobCardItem({ job }: { job: JobCard }) {
             )}
           </div>
 
-          {job.skills.length > 0 && (
+          {skills.length > 0 && (
             <ul className="mt-3.5 flex flex-wrap gap-1.5">
-              {job.skills.slice(0, 6).map((s) => (
-                <li key={s} className="rounded-lg bg-surface-2 px-2 py-0.5 text-[12.5px] text-muted">
+              {skills.slice(0, 6).map((s) => (
+                <li
+                  key={s}
+                  className={cn(
+                    'rounded-lg px-2 py-0.5 text-[12.5px]',
+                    matchedSet.has(s) ? 'bg-primary-soft text-primary ring-1 ring-primary/30' : 'bg-surface-2 text-muted',
+                  )}
+                >
                   {s}
                 </li>
               ))}
-              {job.skills.length > 6 && (
-                <li className="px-1 py-0.5 text-[12.5px] text-subtle">+{job.skills.length - 6}</li>
-              )}
+              {skills.length > 6 && <li className="px-1 py-0.5 text-[12.5px] text-subtle">+{skills.length - 6}</li>}
             </ul>
           )}
         </div>

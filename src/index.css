@@ -193,6 +193,20 @@
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
   }
+  /* Печать (резюме в PDF): лист A4, белый фон, цвета как на экране */
+  @media print {
+    @page {
+      size: A4;
+      margin: 14mm;
+    }
+    html,
+    body {
+      background: #fff !important;
+      padding: 0 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+  }
   h1, h2, h3, h4 {
     @apply font-display tracking-tight;
   }

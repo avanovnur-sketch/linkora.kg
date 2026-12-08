@@ -1,8 +1,10 @@
 import {
   Award,
+  BellRing,
   Briefcase,
   CheckCircle2,
   ClipboardCheck,
+  Clock,
   GraduationCap,
   Layers,
   MessageCircle,
@@ -45,6 +47,16 @@ export function describeNotification(n: AppNotification): NotificationView {
       const label = APPLICATION_STATUS_FOR_APPLICANT[d.status as Enums<'application_status'>] ?? 'Статус отклика изменён'
       return { text: `${label} — вакансия ${title}`, href: ROUTES.jobsApplications, icon: Briefcase }
     }
+    case 'job_alert':
+      return {
+        text: `Новая вакансия по подписке ${q(d.alert)}: ${title}`,
+        href: n.entity_id ? ROUTES.jobDetail(n.entity_id) : ROUTES.jobsAlerts,
+        icon: BellRing,
+      }
+    case 'job_expiring':
+      return { text: `Вакансия ${title} закроется через 3 дня — продлите её, если поиск ещё идёт`, href: ROUTES.jobsMy, icon: Clock }
+    case 'job_expired':
+      return { text: `Вакансия ${title} закрыта: прошло 30 дней. Её можно опубликовать снова`, href: ROUTES.jobsMy, icon: Clock }
     case 'order_new':
       return { text: `Новый заказ ${order(d.number)} ${title}`, href: n.entity_id && ROUTES.serviceOrder(n.entity_id), icon: ShoppingBag }
     case 'order_status': {

@@ -1,3 +1,6 @@
+import { Link } from 'react-router'
+import { FileText } from 'lucide-react'
+import { Button } from '@/components/ui/Button'
 import { PageHeader } from '@/components/ui/display'
 import { useToast } from '@/components/ui/Toast'
 import { ROUTES } from '@/constants/routes'
@@ -9,7 +12,17 @@ import { PortfolioSection } from '@/features/developer-profile/steps/PortfolioSt
 export function DeveloperProfilePage() {
   return (
     <>
-      <PageHeader title="Мой профиль" description="Редактируйте любой раздел анкеты — изменения сохраняются сразу." />
+      <PageHeader
+        title="Мой профиль"
+        description="Редактируйте любой раздел анкеты — изменения сохраняются сразу."
+        action={
+          <Link to={ROUTES.developerResume}>
+            <Button variant="outline">
+              <FileText className="size-4" /> Резюме в PDF
+            </Button>
+          </Link>
+        }
+      />
       <DeveloperProfileEditor mode="edit" basePath={ROUTES.developerProfile} />
     </>
   )

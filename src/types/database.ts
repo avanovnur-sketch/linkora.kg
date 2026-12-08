@@ -255,7 +255,22 @@ export type JobRow = {
   published_at: string | null
   closed_at: string | null
   applications_count: number
+  /** Когда вакансия закроется по сроку (30 дней с публикации или продления) */
+  expires_at: string | null
+  /** Когда вакансию последний раз поднимали наверх списка */
+  bumped_at: string | null
+  expiry_warned_at: string | null
   search: unknown
+} & Timestamps
+
+/** Подписка на вакансии: сохранённые фильтры каталога */
+export type JobAlertRow = {
+  id: string
+  user_id: string
+  title: string
+  filters: Json
+  is_active: boolean
+  last_notified_at: string | null
 } & Timestamps
 
 export type JobApplicationRow = {
@@ -477,6 +492,7 @@ export type Database = {
       jobs: Table<JobRow, 'company_id' | 'title' | 'description'>
       job_applications: Table<JobApplicationRow, 'job_id' | 'applicant_id' | 'applicant_name'>
       job_favorites: Table<JobFavoriteRow, 'user_id' | 'job_id'>
+      job_alerts: Table<JobAlertRow, 'user_id' | 'title'>
       project_listings: Table<ProjectListingRow, 'seller_id' | 'title' | 'summary' | 'description' | 'category'>
       project_favorites: Table<ProjectFavoriteRow, 'user_id' | 'listing_id'>
       service_offers: Table<ServiceOfferRow, 'seller_id' | 'title' | 'summary' | 'description' | 'category' | 'price'>
@@ -518,6 +534,8 @@ export type Database = {
       get_job: { Args: { p_job_id: string }; Returns: Json }
       apply_to_job: { Args: { p_job_id: string; p_cover_letter?: string; p_contact?: string }; Returns: string }
       withdraw_application: { Args: { p_application_id: string }; Returns: undefined }
+      extend_job: { Args: { p_job_id: string }; Returns: string }
+      bump_job: { Args: { p_job_id: string }; Returns: string }
       set_application_status: {
         Args: {
           p_application_id: string

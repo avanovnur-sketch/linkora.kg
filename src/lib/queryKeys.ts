@@ -20,6 +20,7 @@ export const queryKeys = {
   jobsCompany: (username: string) => ['jobs', 'company', username] as const,
   job: (id: string, viewerId: string | null) => ['jobs', 'detail', id, viewerId] as const,
   myJobs: (userId: string) => ['jobs', 'my', userId] as const,
+  jobAlerts: (userId: string) => ['jobs', 'alerts', userId] as const,
   myJobForEdit: (id: string) => ['jobs', 'edit', id] as const,
   myApplications: (userId: string) => ['jobs', 'my-applications', userId] as const,
   candidates: (userId: string) => ['jobs', 'candidates', userId] as const,

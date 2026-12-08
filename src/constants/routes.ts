@@ -20,6 +20,7 @@ export const ROUTES = {
   // Разработчик
   developerProfile: '/developer/profile',
   developerPortfolio: '/developer/portfolio',
+  developerResume: '/developer/resume',
 
   // Компания / клиент
   companyProfile: '/company/profile',
@@ -34,6 +35,7 @@ export const ROUTES = {
   jobsFavorites: '/jobs/favorites',
   jobsApplications: '/jobs/applications',
   jobsMy: '/jobs/my',
+  jobsAlerts: '/jobs/alerts',
   jobsCandidates: '/jobs/candidates',
   projects: '/projects',
   projectDetail: (id: string) => `/projects/${encodeURIComponent(id)}`,

@@ -24,11 +24,13 @@ export const TermsPage = lazy(() => import('@/pages/legal/LegalPages').then((m) 
 export const PrivacyPolicyPage = lazy(() => import('@/pages/legal/LegalPages').then((m) => ({ default: m.PrivacyPolicyPage })))
 
 export const PeoplePage = lazy(() => import('@/pages/people/PeoplePage'))
+export const ResumePage = lazy(() => import('@/pages/developer/ResumePage'))
 export const JobsCatalogPage = lazy(() => import('@/pages/jobs/JobsCatalogPage'))
 export const JobDetailPage = lazy(() => import('@/pages/jobs/JobDetailPage'))
 export const FavoriteJobsPage = lazy(() => import('@/pages/jobs/FavoriteJobsPage'))
 export const MyApplicationsPage = lazy(() => import('@/pages/jobs/MyApplicationsPage'))
 export const MyJobsPage = lazy(() => import('@/pages/jobs/MyJobsPage'))
+export const JobAlertsPage = lazy(() => import('@/pages/jobs/JobAlertsPage'))
 export const JobEditorPage = lazy(() => import('@/pages/jobs/JobEditorPage'))
 export const CandidatesPage = lazy(() => import('@/pages/jobs/CandidatesPage'))
 

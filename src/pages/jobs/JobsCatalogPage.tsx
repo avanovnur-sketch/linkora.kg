@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { Briefcase, Plus, Search, SlidersHorizontal } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -12,6 +12,7 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { countActiveFilters } from '@/features/jobs/format'
 import { JobCardItem } from '@/features/jobs/JobCardItem'
 import { JobFiltersPanel } from '@/features/jobs/JobFiltersPanel'
+import { SubscribeToSearchButton } from '@/features/jobs/SubscribeToSearchButton'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { cn } from '@/lib/cn'
 import { getErrorMessage } from '@/lib/errors'
@@ -22,8 +23,10 @@ import { pluralize } from '@/utils/format'
 
 export default function JobsCatalogPage() {
   const { user, roles } = useAuth()
-  const [filters, setFilters] = useState<JobFilters>(EMPTY_JOB_FILTERS)
-  const [query, setQuery] = useState('')
+  // Подписка из «Мои подписки» открывается сюда с готовыми фильтрами
+  const initial = (useLocation().state as { filters?: JobFilters } | null)?.filters
+  const [filters, setFilters] = useState<JobFilters>(() => (initial ? { ...initial, query: '' } : EMPTY_JOB_FILTERS))
+  const [query, setQuery] = useState(initial?.query ?? '')
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [resetKey, setResetKey] = useState(0)
   const debouncedQuery = useDebouncedValue(query.trim(), 350)
@@ -125,16 +128,19 @@ export default function JobsCatalogPage() {
               }
               action={
                 debouncedQuery || activeCount ? (
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => {
-                      setQuery('')
-                      reset()
-                    }}
-                  >
-                    Сбросить поиск
-                  </Button>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    {!isCompany && <SubscribeToSearchButton filters={effective} />}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => {
+                        setQuery('')
+                        reset()
+                      }}
+                    >
+                      Сбросить поиск
+                    </Button>
+                  </div>
                 ) : isCompany ? (
                   <Link to={ROUTES.jobsNew}>
                     <Button size="sm">
@@ -146,9 +152,12 @@ export default function JobsCatalogPage() {
             />
           ) : (
             <>
-              <p className="text-sm text-muted">
-                Найдено {total} {pluralize(total, ['вакансия', 'вакансии', 'вакансий'])}
-              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm text-muted">
+                  Найдено {total} {pluralize(total, ['вакансия', 'вакансии', 'вакансий'])}
+                </p>
+                {!isCompany && <SubscribeToSearchButton filters={effective} />}
+              </div>
               {items.map((job) => (
                 <JobCardItem key={job.id} job={job} />
               ))}

@@ -16,7 +16,7 @@ import {
 } from 'lucide-react'
 import { useConfirm } from '@/components/feedback/ConfirmDialog'
 import { Button } from '@/components/ui/Button'
-import { Alert, Avatar, Card, EmptyState } from '@/components/ui/display'
+import { Alert, Avatar, Badge, Card, EmptyState, ProgressBar } from '@/components/ui/display'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { SkeletonCard } from '@/components/ui/Skeleton'
 import { useToast } from '@/components/ui/Toast'
@@ -28,6 +28,7 @@ import { ApplyModal } from '@/features/jobs/ApplyModal'
 import { FavoriteButton } from '@/features/jobs/FavoriteButton'
 import { formatDateTime, formatLocation, formatPublished, formatSalary } from '@/features/jobs/format'
 import { ApplicationStatusBadge, JobStatusBadge } from '@/features/jobs/StatusBadges'
+import { computeJobMatch, matchTone, useMySkillSet } from '@/features/jobs/useJobMatch'
 import { useI18n } from '@/i18n'
 import { getErrorMessage } from '@/lib/errors'
 import { queryKeys } from '@/lib/queryKeys'
@@ -213,6 +214,8 @@ function JobView({ job }: { job: JobDetail }) {
             {!job.is_owner && <FavoriteButton key={String(job.is_favorite)} jobId={job.id} initial={job.is_favorite} withLabel className="w-full" />}
           </Card>
 
+          {!job.is_owner && <MatchCard skills={job.skills} />}
+
           <Card className="p-5">
             <div className="flex items-center gap-3">
               <Avatar src={job.company.avatar_url} name={job.company.name} size={48} square />
@@ -308,6 +311,51 @@ function MyApplicationBox({
           </Button>
         )}
       </div>
+    </div>
+  )
+}
+
+/** Насколько навыки специалиста совпадают с навыками вакансии */
+function MatchCard({ skills }: { skills: string[] }) {
+  const match = computeJobMatch(skills, useMySkillSet())
+  if (!match) return null
+  return (
+    <Card className="space-y-3 p-5">
+      <div className="flex items-baseline justify-between gap-2">
+        <h2 className="text-[15px] font-semibold">Совпадение навыков</h2>
+        <Badge tone={matchTone(match.percent)}>{match.percent}%</Badge>
+      </div>
+      <ProgressBar value={match.percent} />
+      <p className="text-[13px] text-muted">
+        У вас {match.matched.length} из {skills.length} навыков, которые указала компания.
+      </p>
+      {match.matched.length > 0 && <SkillList title="Есть" items={match.matched} matched />}
+      {match.missing.length > 0 && <SkillList title="Стоит подтянуть" items={match.missing} />}
+      <Link to={ROUTES.developerProfile} className="inline-block text-[13px] font-medium text-primary hover:underline">
+        Обновить навыки в профиле
+      </Link>
+    </Card>
+  )
+}
+
+function SkillList({ title, items, matched }: { title: string; items: string[]; matched?: boolean }) {
+  return (
+    <div>
+      <p className="text-[12px] text-subtle">{title}</p>
+      <ul className="mt-1.5 flex flex-wrap gap-1.5">
+        {items.map((s) => (
+          <li
+            key={s}
+            className={
+              matched
+                ? 'rounded-lg bg-primary-soft px-2 py-0.5 text-[12.5px] text-primary ring-1 ring-primary/30'
+                : 'rounded-lg bg-surface-2 px-2 py-0.5 text-[12.5px] text-muted'
+            }
+          >
+            {s}
+          </li>
+        ))}
+      </ul>
     </div>
   )
 }

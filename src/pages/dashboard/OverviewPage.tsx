@@ -8,6 +8,7 @@ import {
   Briefcase,
   Building2,
   ExternalLink,
+  FileText,
   FolderKanban,
   GraduationCap,
   Lock,
@@ -238,7 +239,7 @@ const DEV_ACTIONS: QuickAction[] = [
   { to: ROUTES.jobs, icon: Search, label: 'Найти работу', hint: 'Вакансии и стажировки' },
   { to: ROUTES.community, icon: PenSquare, label: 'Написать пост', hint: 'Поделитесь опытом' },
   { to: ROUTES.coursesNew, icon: BookOpen, label: 'Создать курс', hint: 'Научите других' },
-  { to: ROUTES.developerPortfolio, icon: FolderKanban, label: 'Портфолио', hint: 'Покажите свои работы' },
+  { to: ROUTES.developerResume, icon: FileText, label: 'Резюме в PDF', hint: 'Из вашей анкеты, для печати' },
 ]
 
 const COMPANY_ACTIONS: QuickAction[] = [

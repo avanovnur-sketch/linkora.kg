@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ClipboardList, Eye, Lock, MoreHorizontal, Pencil, Plus, RotateCcw, Trash2, UsersRound } from 'lucide-react'
+import { ArrowUpToLine, CalendarPlus, ClipboardList, Eye, Lock, MoreHorizontal, Pencil, Plus, RotateCcw, Trash2, UsersRound } from 'lucide-react'
 import { useConfirm } from '@/components/feedback/ConfirmDialog'
 import { Button } from '@/components/ui/Button'
 import { Badge, Card, EmptyState, PageHeader } from '@/components/ui/display'
@@ -13,7 +13,9 @@ import { EMPLOYMENT_LABELS, EXPERIENCE_LABELS } from '@/constants/jobs'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { formatPublished, formatSalary } from '@/features/jobs/format'
+import { jobLifetime } from '@/features/jobs/lifetime'
 import { JobStatusBadge } from '@/features/jobs/StatusBadges'
+import { cn } from '@/lib/cn'
 import { getErrorMessage } from '@/lib/errors'
 import { queryKeys } from '@/lib/queryKeys'
 import { jobsService } from '@/services/jobs.service'
@@ -112,6 +114,17 @@ function MyJobCard({ job, newCount }: { job: JobRow; newCount: number }) {
     if (ok) await act(() => jobsService.remove(job.id), 'Вакансия удалена')
   }
 
+  const extend = () =>
+    act(async () => {
+      await jobsService.extend(job.id)
+    }, 'Вакансия продлена на 30 дней')
+
+  const bump = () =>
+    act(async () => {
+      await jobsService.bump(job.id)
+    }, 'Вакансия поднята наверх каталога')
+
+  const life = jobLifetime(job)
   const meta = [EMPLOYMENT_LABELS[job.employment_type], EXPERIENCE_LABELS[job.experience_level], job.city].filter(Boolean).join(' · ')
 
   return (
@@ -133,10 +146,34 @@ function MyJobCard({ job, newCount }: { job: JobRow; newCount: number }) {
               : job.status === 'closed'
                 ? `Закрыта ${formatPublished(job.closed_at)}`
                 : `Опубликована ${formatPublished(job.published_at)}`}
+            {job.status === 'published' && job.bumped_at && ` · поднята ${formatPublished(job.bumped_at)}`}
           </p>
+          {life && (
+            <p className={cn('mt-1 text-[13px]', life.expired || life.soon ? 'font-medium text-warning' : 'text-subtle')}>
+              {life.expired
+                ? 'Срок вышел — вакансия скоро закроется. Продлите её, если поиск ещё идёт.'
+                : `Активна до ${life.expiresLabel} · ещё ${life.daysLeft} ${pluralize(life.daysLeft, ['день', 'дня', 'дней'])}`}
+            </p>
+          )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {life && (life.expired || life.soon) && (
+            <Button size="sm" loading={busy} onClick={extend}>
+              <CalendarPlus className="size-4" /> Продлить
+            </Button>
+          )}
+          {life && !life.expired && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={busy || !life.canBump}
+              onClick={bump}
+              title={life.canBump ? 'Поднять вакансию наверх каталога' : `Поднять снова можно после ${life.nextBumpLabel}`}
+            >
+              <ArrowUpToLine className="size-4" /> Поднять
+            </Button>
+          )}
           {job.status !== 'draft' && (
             <Link to={`${ROUTES.jobsCandidates}?job=${job.id}`}>
               <Button variant="outline" size="sm">
@@ -161,6 +198,9 @@ function MyJobCard({ job, newCount }: { job: JobRow; newCount: number }) {
             items={[
               { label: 'Открыть', icon: <Eye className="size-4" />, onSelect: () => navigate(ROUTES.jobDetail(job.id)) },
               { label: 'Редактировать', icon: <Pencil className="size-4" />, onSelect: () => navigate(ROUTES.jobEdit(job.id)) },
+              ...(life?.canExtend && !life.soon && !life.expired
+                ? [{ label: 'Продлить на 30 дней', icon: <CalendarPlus className="size-4" />, onSelect: extend }]
+                : []),
               ...(job.status === 'published'
                 ? [{ label: 'Закрыть вакансию', icon: <Lock className="size-4" />, onSelect: close }]
                 : job.status === 'closed'

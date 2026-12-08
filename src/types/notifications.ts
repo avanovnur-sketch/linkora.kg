@@ -18,6 +18,9 @@ export type NotificationType =
   | 'course_completed'
   | 'assignment_submitted'
   | 'assignment_reviewed'
+  | 'job_alert'
+  | 'job_expiring'
+  | 'job_expired'
 
 /** Снимок данных события: что именно произошло (название, статус и т.д.) */
 export type NotificationData = {
@@ -31,6 +34,10 @@ export type NotificationData = {
   kind?: string | null
   lesson?: string | null
   certificate?: string | null
+  /** job_alert: название подписки, по которой пришла вакансия */
+  alert?: string | null
+  /** job_expiring: когда вакансия закроется */
+  expires_at?: string | null
   job_id?: string
   post_id?: string
   listing_id?: string

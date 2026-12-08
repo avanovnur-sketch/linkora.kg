@@ -45,6 +45,11 @@ export const router = createBrowserRouter([
             element: <OnboardingOnly type="company" />,
             children: [{ path: ROUTES.onboardingCompany, element: standalone(<P.CompanyOnboardingPage />), handle: t('Профиль компании') }],
           },
+          // Резюме для печати — без шапки и меню, чтобы в PDF попал только лист
+          {
+            element: <RequireOnboarded type="developer" />,
+            children: [{ path: ROUTES.developerResume, element: standalone(<P.ResumePage />), handle: t('Резюме') }],
+          },
         ],
       },
 
@@ -87,6 +92,7 @@ export const router = createBrowserRouter([
               { path: ROUTES.communitySaved, element: <P.SavedPostsPage />, handle: t('Закладки') },
               { path: ROUTES.notifications, element: <P.NotificationsPage />, handle: t('Уведомления') },
               { path: ROUTES.jobsFavorites, element: <P.FavoriteJobsPage />, handle: t('Избранные вакансии') },
+              { path: ROUTES.jobsAlerts, element: <P.JobAlertsPage />, handle: t('Подписки на вакансии') },
               { path: ROUTES.projectsFavorites, element: <P.FavoriteProjectsPage />, handle: t('Избранные проекты') },
               { path: ROUTES.projectsInquiries, element: <P.InquiriesPage />, handle: t('Переписка по проектам') },
               { path: '/projects/inquiries/:id', element: <P.InquiryPage />, handle: t('Переписка по проекту') },

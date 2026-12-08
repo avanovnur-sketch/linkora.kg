@@ -101,7 +101,7 @@ export const jobsService = {
       await supabase
         .from('jobs')
         .select(
-          'id, company_id, title, description, responsibilities, requirements, conditions, specialization, employment_type, experience_level, work_format, country, city, salary_min, salary_max, salary_currency, skills, status, published_at, closed_at, applications_count, created_at, updated_at',
+          'id, company_id, title, description, responsibilities, requirements, conditions, specialization, employment_type, experience_level, work_format, country, city, salary_min, salary_max, salary_currency, skills, status, published_at, closed_at, applications_count, expires_at, bumped_at, created_at, updated_at',
         )
         .eq('company_id', userId)
         .order('created_at', { ascending: false }),
@@ -114,7 +114,7 @@ export const jobsService = {
       await supabase
         .from('jobs')
         .select(
-          'id, company_id, title, description, responsibilities, requirements, conditions, specialization, employment_type, experience_level, work_format, country, city, salary_min, salary_max, salary_currency, skills, status, published_at, closed_at, applications_count, created_at, updated_at',
+          'id, company_id, title, description, responsibilities, requirements, conditions, specialization, employment_type, experience_level, work_format, country, city, salary_min, salary_max, salary_currency, skills, status, published_at, closed_at, applications_count, expires_at, bumped_at, created_at, updated_at',
         )
         .eq('id', id)
         .maybeSingle(),
@@ -133,6 +133,16 @@ export const jobsService = {
 
   async setStatus(id: string, status: Enums<'job_status'>) {
     return jobsService.update(id, { status })
+  },
+
+  /** Продлить на 30 дней (когда до закрытия осталось 25 дней или меньше). Возвращает новый срок. */
+  async extend(id: string) {
+    return rpc<string>(supabase.rpc('extend_job', { p_job_id: id }))
+  },
+
+  /** Поднять наверх каталога — раз в сутки */
+  async bump(id: string) {
+    return rpc<string>(supabase.rpc('bump_job', { p_job_id: id }))
   },
 
   async remove(id: string) {
