@@ -131,9 +131,11 @@ export function ReportDialog({ target, onClose }: { target: ReportTargetState; o
         <Field label="Комментарий" htmlFor="report-details" hint="Необязательно, до 1000 символов">
           <Textarea id="report-details" rows={3} maxLength={1000} value={details} onChange={(e) => setDetails(e.target.value)} />
         </Field>
-        <p className="text-[12.5px] text-muted">
-          Модератор увидит копию сообщения, даже если его удалят. Чтобы больше не получать сообщения, заблокируйте пользователя.
-        </p>
+        {target && ['message', 'user', 'chat'].includes(target.type) && (
+          <p className="text-[12.5px] text-muted">
+            Модератор увидит копию сообщения, даже если его удалят. Чтобы больше не получать сообщения, заблокируйте пользователя.
+          </p>
+        )}
       </form>
     </Modal>
   )

@@ -50,6 +50,9 @@ import {
   ProfileServices,
   ProfileStatsBar,
 } from '@/features/public-profile/ProfileExtras'
+import { EmployerReviews } from '@/features/public-profile/EmployerReviews'
+import { ProfileRecommendations, ProfileSkills } from '@/features/public-profile/SocialProof'
+import { useRecordProfileView } from '@/features/public-profile/useRecordProfileView'
 import { useProfileStats } from '@/features/public-profile/useProfileStats'
 import { useI18n } from '@/i18n'
 import { getErrorMessage } from '@/lib/errors'
@@ -59,7 +62,17 @@ import type { PublicProfile } from '@/types/public-profile'
 import { formatDate, formatMoney, formatMonthYear, formatPeriod } from '@/utils/format'
 
 type Loaded = Extract<PublicProfile, { restricted: false }>
-type ProfileTab = 'overview' | 'portfolio' | 'services' | 'projects' | 'courses' | 'jobs' | 'reviews' | 'posts'
+type ProfileTab =
+  | 'overview'
+  | 'portfolio'
+  | 'services'
+  | 'projects'
+  | 'courses'
+  | 'jobs'
+  | 'reviews'
+  | 'recommendations'
+  | 'employer-reviews'
+  | 'posts'
 
 export default function PublicProfilePage() {
   const { username = '' } = useParams()
@@ -140,6 +153,7 @@ function ProfileView({ data }: { data: Loaded }) {
   )
   const { user } = useAuth()
   const stats = useProfileStats(p.username).data ?? null
+  useRecordProfileView(p.username, !data.is_owner)
   const tabs = [
     hasOverview && { id: 'overview' as const, label: 'Обзор' },
     (portfolioCount > 0 || github) && { id: 'portfolio' as const, label: portfolioCount > 0 ? `Портфолио · ${portfolioCount}` : 'Портфолио' },
@@ -148,6 +162,12 @@ function ProfileView({ data }: { data: Loaded }) {
     stats?.courses_taught && { id: 'courses' as const, label: `Курсы · ${stats.courses_taught}` },
     stats?.jobs_open && { id: 'jobs' as const, label: `Вакансии · ${stats.jobs_open}` },
     stats?.reviews && { id: 'reviews' as const, label: `Отзывы · ${stats.reviews}` },
+    // Рекомендации и отзывы сотрудников видны всегда: пустая вкладка зовёт написать первую
+    isDev && { id: 'recommendations' as const, label: stats?.recommendations ? `Рекомендации · ${stats.recommendations}` : 'Рекомендации' },
+    !isDev && {
+      id: 'employer-reviews' as const,
+      label: stats?.employer_reviews ? `Отзывы сотрудников · ${stats.employer_reviews}` : 'Отзывы сотрудников',
+    },
     { id: 'posts' as const, label: 'Публикации' },
   ].filter(Boolean) as Array<{ id: ProfileTab; label: string }>
   const [params, setParams] = useSearchParams()
@@ -386,24 +406,15 @@ function ProfileView({ data }: { data: Loaded }) {
           {tab === 'courses' && <ProfileCourses username={p.username} />}
           {tab === 'jobs' && <ProfileJobs username={p.username} />}
           {tab === 'reviews' && <ProfileReviews username={p.username} />}
+          {tab === 'recommendations' && <ProfileRecommendations username={p.username} isOwner={data.is_owner} name={name} />}
+          {tab === 'employer-reviews' && <EmployerReviews username={p.username} isOwner={data.is_owner} name={name} />}
           {tab === 'posts' && <UserPosts username={p.username} isOwner={data.is_owner} />}
         </div>
 
         <aside className="space-y-6">
           {data.is_owner && <ProfileCompleteness data={data} telegram={devTelegram} editTo={isDev ? ROUTES.developerProfile : ROUTES.companyProfile} />}
 
-          {data.skills && data.skills.length > 0 && (
-            <Section title="Навыки">
-              <ul className="space-y-2.5">
-                {data.skills.map((s) => (
-                  <li key={s.name} className="flex items-center justify-between gap-2 text-sm">
-                    <span className="font-medium">{s.name}</span>
-                    <span className="text-[12px] text-muted">{t.options.skillLevel[s.level]}</span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
+          {data.skills && data.skills.length > 0 && <ProfileSkills username={p.username} skills={data.skills} isOwner={data.is_owner} />}
 
           {d && (d.work_statuses?.length || d.desired_position || d.salary_min != null || d.salary_max != null) && (
             <Section title="Рабочие предпочтения">

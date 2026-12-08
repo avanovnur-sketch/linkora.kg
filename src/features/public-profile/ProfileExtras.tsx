@@ -1,7 +1,20 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpen, Briefcase, CheckCircle2, GraduationCap, ImagePlus, Layers, Star, Store, Trash2, UsersRound } from 'lucide-react'
+import {
+  BookOpen,
+  Briefcase,
+  Building2,
+  CheckCircle2,
+  GraduationCap,
+  ImagePlus,
+  Layers,
+  Quote,
+  Star,
+  Store,
+  Trash2,
+  UsersRound,
+} from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/display'
 import { ErrorState } from '@/components/ui/ErrorState'
@@ -44,6 +57,9 @@ export function ProfileStatsBar({ stats }: { stats: ProfileStats }) {
   if (stats.courses_completed) items.push({ icon: <GraduationCap />, value: stats.courses_completed, label: 'курсов пройдено' })
   if (stats.jobs_open > 0) items.push({ icon: <Briefcase />, value: stats.jobs_open, label: 'открытых вакансий' })
   if (stats.groups > 0) items.push({ icon: <UsersRound />, value: stats.groups, label: 'групп' })
+  if (stats.recommendations > 0) items.push({ icon: <Quote />, value: stats.recommendations, label: 'рекомендаций' })
+  if (stats.employer_rating != null && stats.employer_reviews > 0)
+    items.push({ icon: <Building2 />, value: stats.employer_rating.toFixed(1), label: `оценка сотрудников · ${stats.employer_reviews} отз.` })
   if (items.length === 0) return null
 
   return (

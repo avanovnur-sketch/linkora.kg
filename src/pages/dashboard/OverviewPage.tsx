@@ -36,6 +36,7 @@ import {
   QuickActions,
   type QuickAction,
 } from '@/features/dashboard/DashboardWidgets'
+import { ProfileViewsCard } from '@/features/dashboard/ProfileViewsCard'
 import { useUnreadNotifications } from '@/features/notifications/hooks'
 import { ProfileStatsBar } from '@/features/public-profile/ProfileExtras'
 import { useProfileStats } from '@/features/public-profile/useProfileStats'
@@ -182,6 +183,7 @@ export default function OverviewPage() {
           {completeness && completeness.percent < 100 && (
             <CompletenessCard percent={completeness.percent} items={completeness.items} isDev={isDev} />
           )}
+          <ProfileViewsCard />
           <QuickActions actions={isDev ? DEV_ACTIONS : COMPANY_ACTIONS} />
           {isDev && data.counts && (
             <Card>

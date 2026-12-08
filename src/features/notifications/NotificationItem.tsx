@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { Avatar } from '@/components/ui/display'
+import { useAuth } from '@/features/auth/AuthProvider'
 import { formatAgo } from '@/features/community/format'
 import { cn } from '@/lib/cn'
 import type { AppNotification } from '@/types/notifications'
@@ -16,7 +17,8 @@ export function NotificationItem({
   onOpen: (n: AppNotification) => void
   compact?: boolean
 }) {
-  const view = describeNotification(n)
+  const { profile } = useAuth()
+  const view = describeNotification(n, profile?.username)
   const Icon = view.icon
   const unread = !n.read_at
   const name = n.actor?.display_name || (n.actor?.username ? `@${n.actor.username}` : null)

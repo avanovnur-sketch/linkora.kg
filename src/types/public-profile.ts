@@ -17,6 +17,11 @@ export type ProfileStats = {
   courses_completed: number | null
   jobs_open: number
   groups: number
+  /** Опубликованные рекомендации от коллег */
+  recommendations: number
+  /** Отзывы сотрудников о компании и средняя оценка */
+  employer_reviews: number
+  employer_rating: number | null
 }
 
 /** Ответ RPC get_public_profile. Поля отсутствуют, если скрыты настройками приватности. */

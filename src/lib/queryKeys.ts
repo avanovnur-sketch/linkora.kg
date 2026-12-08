@@ -9,6 +9,11 @@ export const queryKeys = {
   developerSection: (table: string, userId: string) => ['developer-section', table, userId] as const,
   publicProfile: (username: string, viewerId: string | null) => ['public-profile', username, viewerId] as const,
   profileStats: (username: string, viewerId: string | null) => ['public-profile', 'stats', username, viewerId] as const,
+  // Общий префикс 'public-profile' — сбрасываются вместе с профилем
+  endorsements: (username: string, viewerId: string | null) => ['public-profile', 'endorsements', username, viewerId] as const,
+  recommendations: (username: string, viewerId: string | null) => ['public-profile', 'recommendations', username, viewerId] as const,
+  companyReviews: (username: string, viewerId: string | null) => ['public-profile', 'company-reviews', username, viewerId] as const,
+  myProfileViews: (userId: string) => ['profile-views', userId] as const,
   usernameAvailable: (username: string) => ['username-available', username] as const,
 
   // Вакансии. Общий префикс 'jobs' — чтобы сбрасывать всё разом после изменений.

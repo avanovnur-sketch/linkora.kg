@@ -21,6 +21,11 @@ export type NotificationType =
   | 'job_alert'
   | 'job_expiring'
   | 'job_expired'
+  | 'skill_endorsed'
+  | 'recommendation_new'
+  | 'recommendation_published'
+  | 'company_review_new'
+  | 'company_review_reply'
 
 /** Снимок данных события: что именно произошло (название, статус и т.д.) */
 export type NotificationData = {
@@ -38,6 +43,8 @@ export type NotificationData = {
   alert?: string | null
   /** job_expiring: когда вакансия закроется */
   expires_at?: string | null
+  /** skill_endorsed: подтверждённый навык */
+  skill?: string | null
   job_id?: string
   post_id?: string
   listing_id?: string

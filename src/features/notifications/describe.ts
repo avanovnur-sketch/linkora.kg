@@ -2,16 +2,19 @@ import {
   Award,
   BellRing,
   Briefcase,
+  Building2,
   CheckCircle2,
   ClipboardCheck,
   Clock,
   GraduationCap,
   Layers,
   MessageCircle,
+  Quote,
   Reply,
   ShoppingBag,
   Smile,
   Star,
+  ThumbsUp,
   UserPlus,
   UsersRound,
   type LucideIcon,
@@ -35,11 +38,34 @@ export type NotificationView = {
 const q = (s: string | null | undefined) => (s ? `«${s}»` : '')
 const order = (n: number | null | undefined) => (n ? `№${n}` : '')
 
-/** Превращает уведомление в текст, ссылку и значок. Формулировки — без рода. */
-export function describeNotification(n: AppNotification): NotificationView {
+/**
+ * Превращает уведомление в текст, ссылку и значок. Формулировки — без рода.
+ * myUsername — для ссылок на собственный профиль (подтверждения, рекомендации, отзывы о компании).
+ */
+export function describeNotification(n: AppNotification, myUsername?: string | null): NotificationView {
   const d = n.data
   const title = q(d.title)
+  const myProfile = (tab?: string) => (myUsername ? `${ROUTES.publicProfile(myUsername)}${tab ? `?tab=${tab}` : ''}` : null)
+  const actorProfile = (tab?: string) =>
+    n.actor?.username ? `${ROUTES.publicProfile(n.actor.username)}${tab ? `?tab=${tab}` : ''}` : null
+  const stars = (r: number | null | undefined) => '★'.repeat(Math.max(0, Math.min(5, r ?? 0)))
   switch (n.type) {
+    case 'skill_endorsed':
+      return { text: `подтверждает ваш навык ${q(d.skill)}`, href: myProfile(), icon: ThumbsUp }
+    case 'recommendation_new':
+      return { text: 'пишет вам рекомендацию — проверьте и опубликуйте её', href: myProfile('recommendations'), icon: Quote }
+    case 'recommendation_published':
+      return { text: 'публикует вашу рекомендацию в своём профиле', href: actorProfile('recommendations'), icon: Quote }
+    case 'company_review_new':
+      return {
+        // Анонимный отзыв приходит без автора — тогда фраза начинается с большой буквы
+        text: `${n.actor ? 'оставляет отзыв о компании' : 'Новый отзыв о компании'} ${stars(d.rating)}`,
+        excerpt: d.title,
+        href: myProfile('employer-reviews'),
+        icon: Building2,
+      }
+    case 'company_review_reply':
+      return { text: `Компания ответила на ваш отзыв ${title}`, href: actorProfile('employer-reviews'), icon: Building2 }
     case 'job_application':
       return { text: `Новый отклик на вакансию ${title}`, href: ROUTES.jobsCandidates, icon: Briefcase }
     case 'application_status': {

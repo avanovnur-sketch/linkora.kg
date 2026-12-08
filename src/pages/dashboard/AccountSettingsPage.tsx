@@ -153,7 +153,9 @@ function PreferencesCard() {
     if (user) settingsService.getPreferences(user.id).then(setPrefs).catch(() => undefined)
   }, [user])
 
-  const patch = async (p: Partial<Pick<UserPreferencesRow, 'theme' | 'email_notifications' | 'marketing_emails'>>) => {
+  const patch = async (
+    p: Partial<Pick<UserPreferencesRow, 'theme' | 'email_notifications' | 'marketing_emails' | 'browse_anonymously'>>,
+  ) => {
     if (!user || !prefs) return
     const prev = prefs
     setPrefs({ ...prefs, ...p })
@@ -209,6 +211,12 @@ function PreferencesCard() {
               onChange={(v) => patch({ marketing_emails: v })}
               label="Новости платформы"
               description="Редкие письма о новых возможностях"
+            />
+            <Switch
+              checked={prefs.browse_anonymously}
+              onChange={(v) => patch({ browse_anonymously: v })}
+              label="Смотреть профили анонимно"
+              description="Владелец профиля увидит, что его смотрели, но не узнает, кто именно. Видно только, разработчик это или компания"
             />
           </div>
         )}

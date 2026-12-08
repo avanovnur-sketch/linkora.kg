@@ -231,6 +231,8 @@ export type UserPreferencesRow = {
   locale: string
   email_notifications: boolean
   marketing_emails: boolean
+  /** Смотреть чужие профили анонимно: просмотр считается, имя не показывается */
+  browse_anonymously: boolean
 } & Timestamps
 
 export type JobRow = {
@@ -535,6 +537,32 @@ export type Database = {
       apply_to_job: { Args: { p_job_id: string; p_cover_letter?: string; p_contact?: string }; Returns: string }
       withdraw_application: { Args: { p_application_id: string }; Returns: undefined }
       extend_job: { Args: { p_job_id: string }; Returns: string }
+      // Профиль: подтверждения, рекомендации, просмотры, отзывы о работодателях
+      get_profile_endorsements: { Args: { p_username: string }; Returns: Json }
+      endorse_skill: { Args: { p_username: string; p_skill: string; p_on?: boolean }; Returns: number }
+      get_profile_recommendations: { Args: { p_username: string }; Returns: Json }
+      write_recommendation: { Args: { p_username: string; p_relationship: string; p_body: string }; Returns: string }
+      set_recommendation_status: { Args: { p_id: string; p_status: string }; Returns: undefined }
+      delete_recommendation: { Args: { p_id: string }; Returns: undefined }
+      record_profile_view: { Args: { p_username: string }; Returns: undefined }
+      get_my_profile_views: { Args: never; Returns: Json }
+      get_company_reviews: { Args: { p_username: string; p_limit?: number; p_offset?: number }; Returns: Json }
+      write_company_review: {
+        Args: {
+          p_company_username: string
+          p_relation: string
+          p_position?: string
+          p_rating: number
+          p_title: string
+          p_pros: string
+          p_cons: string
+          p_anonymous?: boolean
+        }
+        Returns: string
+      }
+      delete_company_review: { Args: { p_id: string }; Returns: undefined }
+      reply_company_review: { Args: { p_id: string; p_reply: string }; Returns: undefined }
+      moderate_company_review: { Args: { p_id: string; p_status: string }; Returns: undefined }
       bump_job: { Args: { p_job_id: string }; Returns: string }
       set_application_status: {
         Args: {
