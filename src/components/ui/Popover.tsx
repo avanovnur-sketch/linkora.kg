@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -40,6 +41,7 @@ export function Popover({
   const [open, setOpen] = useState(false)
   const [up, setUp] = useState(side === 'top')
   const rootRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
   const id = useId()
   const close = useCallback(() => setOpen(false), [])
   const toggle = (e: ReactMouseEvent<HTMLElement>) => {
@@ -49,6 +51,38 @@ export function Popover({
     }
     setOpen((v) => !v)
   }
+
+  // Панель не должна вылезать за края экрана: на телефоне сдвигаем её по горизонтали.
+  // Считаем от кнопки и ширины панели, а не от getBoundingClientRect — на нём искажает анимация масштаба.
+  useLayoutEffect(() => {
+    const panel = panelRef.current
+    const root = rootRef.current
+    if (!open || !panel || !root) return
+    const place = () => {
+      const margin = 8
+      // Границы: экран, а если кнопка внутри прокручиваемого блока (лента чата) — ещё и он, он обрезает панель
+      let minX = margin
+      let maxX = document.documentElement.clientWidth - margin
+      for (let el = root.parentElement; el && el !== document.body; el = el.parentElement) {
+        if (getComputedStyle(el).overflowX !== 'visible') {
+          const r = el.getBoundingClientRect()
+          minX = Math.max(minX, r.left + 4)
+          maxX = Math.min(maxX, r.right - 4)
+          break
+        }
+      }
+      const anchor = root.getBoundingClientRect()
+      const width = panel.offsetWidth
+      const left = align === 'end' ? anchor.right - width : anchor.left
+      let dx = 0
+      if (width >= maxX - minX || left < minX) dx = minX - left
+      else if (left + width > maxX) dx = maxX - (left + width)
+      panel.style.translate = dx ? `${Math.round(dx)}px 0` : ''
+    }
+    place()
+    window.addEventListener('resize', place)
+    return () => window.removeEventListener('resize', place)
+  }, [open, align])
 
   useEffect(() => {
     if (!open) return
@@ -74,6 +108,7 @@ export function Popover({
       {trigger({ onClick: toggle, 'aria-expanded': open, 'aria-haspopup': role, 'aria-controls': id })}
       {open && (
         <div
+          ref={panelRef}
           id={id}
           role={role}
           aria-label={label}

@@ -326,11 +326,12 @@ export default function HomePage() {
       <section aria-labelledby="audience">
         <Reveal>
           <div className="overflow-hidden rounded-3xl border border-border bg-surface">
-            <div className="grid lg:grid-cols-[1fr_1.1fr]">
-              <div className="border-b border-border p-6 sm:p-10 lg:border-b-0 lg:border-r">
+            {/* minmax(0,…): колонка не растягивается под ширину вкладок ролей на телефоне */}
+            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+              <div className="min-w-0 border-b border-border p-6 sm:p-10 lg:border-b-0 lg:border-r">
                 <SectionHeading id="audience" eyebrow="Для кого" title="Linkora подстраивается под вашу роль" align="left" />
                 <SegmentTabs
-                  className="mt-6 w-fit"
+                  className="mt-6 w-fit flex-wrap"
                   label="Выберите роль"
                   value={audience}
                   onChange={setAudience}

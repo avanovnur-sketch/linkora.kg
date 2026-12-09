@@ -196,7 +196,8 @@ function MessageItemImpl({ m, myId, isGroup, showHeader, sender, nameOf, read, c
               align={mine ? 'end' : 'start'}
               side="auto"
               label="Реакции"
-              className="min-w-0"
+              // Своя ширина по содержимому: иначе панель сжимается до ширины кнопки и эмодзи встают в столбик
+              className="w-max min-w-0"
               trigger={(p) => (
                 <button {...p} type="button" aria-label="Реакция" className="grid size-7 place-items-center rounded-full text-subtle hover:bg-surface-2 hover:text-fg">
                   <SmilePlus className="size-4" />
