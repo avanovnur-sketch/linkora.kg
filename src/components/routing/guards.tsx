@@ -54,12 +54,13 @@ export function OnboardingOnly({ type, children }: { type?: Enums<'account_type'
 }
 
 /**
- * Доступ к разделу только с определённой ролью (например, admin).
+ * Доступ к разделу только с одной из ролей (например, admin или moderator).
  * Это защита интерфейса; данные дополнительно защищены RLS и проверками в RPC на сервере.
  */
-export function RequireRole({ role, children }: { role: AppRole; children?: ReactNode }) {
+export function RequireRole({ role, children }: { role: AppRole | AppRole[]; children?: ReactNode }) {
   const { roles, profileLoading } = useAuth()
   if (profileLoading) return <GuardSpinner />
-  if (!roles.includes(role)) return <Navigate to={ROUTES.home} replace />
+  const allowed = Array.isArray(role) ? role : [role]
+  if (!allowed.some((r) => roles.includes(r))) return <Navigate to={ROUTES.home} replace />
   return children ?? <Outlet />
 }

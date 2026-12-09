@@ -26,6 +26,9 @@ export type NotificationType =
   | 'recommendation_published'
   | 'company_review_new'
   | 'company_review_reply'
+  | 'verification_request'
+  | 'verification_approved'
+  | 'verification_rejected'
 
 /** Снимок данных события: что именно произошло (название, статус и т.д.) */
 export type NotificationData = {

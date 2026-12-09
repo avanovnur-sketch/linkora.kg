@@ -6,6 +6,7 @@ import { useToast } from '@/components/ui/Toast'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { CompanyProfileForm } from '@/features/company-profile/CompanyProfileForm'
+import { VerificationRequestCard } from '@/features/company-profile/VerificationRequestCard'
 import { DeveloperProfileEditor } from '@/features/developer-profile/DeveloperProfileEditor'
 import { PortfolioSection } from '@/features/developer-profile/steps/PortfolioStep'
 
@@ -43,6 +44,7 @@ export function CompanyProfilePage() {
   return (
     <>
       <PageHeader title="Профиль компании" description="Информация, которую увидят специалисты на платформе." />
+      <VerificationRequestCard />
       <CompanyProfileForm submitLabel="Сохранить изменения" onSaved={() => toast.success('Изменения сохранены')} />
     </>
   )

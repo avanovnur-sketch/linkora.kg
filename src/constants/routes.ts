@@ -83,6 +83,11 @@ export const ROUTES = {
   /** Открыть личный чат с пользователем (создаётся при первом заходе) */
   messageTo: (username: string) => `/messages?to=${encodeURIComponent(username)}`,
   admin: '/admin',
+  adminReports: '/admin/reports',
+  adminReviews: '/admin/reviews',
+  adminUsers: '/admin/users',
+  adminCompanies: '/admin/companies',
+  adminAudit: '/admin/audit',
 
   publicProfile: (username: string) => `/u/${encodeURIComponent(username)}`,
   terms: '/terms',

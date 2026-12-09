@@ -90,6 +90,12 @@ export const queryKeys = {
   groupFeed: (groupId: string, kind: string | null, viewerId: string | null) => ['community', 'group-feed', groupId, kind, viewerId] as const,
   groupMembers: (groupId: string, status: string, viewerId: string | null) => ['community', 'group-members', groupId, status, viewerId] as const,
 
+  // Админ-панель. Общий префикс 'admin' — после любого действия сбрасываются все списки и счётчики.
+  adminAll: () => ['admin'] as const,
+  adminOverview: () => ['admin', 'overview'] as const,
+  adminList: (kind: string, filters: unknown) => ['admin', 'list', kind, filters] as const,
+  myVerification: (userId: string) => ['verification', userId] as const,
+
   // Уведомления. Общий префикс 'notifications' — сбрасывается по событию Realtime.
   notificationsAll: () => ['notifications'] as const,
   notifications: (userId: string, unreadOnly: boolean) => ['notifications', 'list', userId, unreadOnly] as const,

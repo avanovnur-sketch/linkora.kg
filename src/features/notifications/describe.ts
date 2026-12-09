@@ -1,5 +1,6 @@
 import {
   Award,
+  BadgeCheck,
   BellRing,
   Briefcase,
   Building2,
@@ -11,6 +12,8 @@ import {
   MessageCircle,
   Quote,
   Reply,
+  ShieldCheck,
+  ShieldX,
   ShoppingBag,
   Smile,
   Star,
@@ -66,6 +69,12 @@ export function describeNotification(n: AppNotification, myUsername?: string | n
       }
     case 'company_review_reply':
       return { text: `Компания ответила на ваш отзыв ${title}`, href: actorProfile('employer-reviews'), icon: Building2 }
+    case 'verification_request':
+      return { text: `Заявка на проверку компании ${title}`, href: ROUTES.adminCompanies, icon: ShieldCheck }
+    case 'verification_approved':
+      return { text: 'Компания подтверждена — отметка уже видна в профиле и вакансиях', href: ROUTES.companyProfile, icon: BadgeCheck }
+    case 'verification_rejected':
+      return { text: 'Заявка на проверку компании отклонена', excerpt: d.excerpt, href: ROUTES.companyProfile, icon: ShieldX }
     case 'job_application':
       return { text: `Новый отклик на вакансию ${title}`, href: ROUTES.jobsCandidates, icon: Briefcase }
     case 'application_status': {

@@ -140,13 +140,30 @@ export const router = createBrowserRouter([
                   },
                 ],
               },
+              // Админ-панель: модератор — обзор, жалобы, отзывы; администратор — всё
               {
                 element: (
-                  <RequireRole role="admin">
+                  <RequireRole role={['admin', 'moderator']}>
                     <Outlet />
                   </RequireRole>
                 ),
-                children: [{ path: ROUTES.admin, element: <P.AdminPage />, handle: t('Администрирование') }],
+                children: [
+                  { path: ROUTES.admin, element: <P.AdminOverviewPage />, handle: t('Администрирование') },
+                  { path: ROUTES.adminReports, element: <P.AdminReportsPage />, handle: t('Жалобы') },
+                  { path: ROUTES.adminReviews, element: <P.AdminReviewsPage />, handle: t('Отзывы о работодателях') },
+                  {
+                    element: (
+                      <RequireRole role="admin">
+                        <Outlet />
+                      </RequireRole>
+                    ),
+                    children: [
+                      { path: ROUTES.adminUsers, element: <P.AdminUsersPage />, handle: t('Пользователи') },
+                      { path: ROUTES.adminCompanies, element: <P.AdminCompaniesPage />, handle: t('Проверка компаний') },
+                      { path: ROUTES.adminAudit, element: <P.AdminAuditPage />, handle: t('Журнал действий') },
+                    ],
+                  },
+                ],
               },
             ],
           },

@@ -1,7 +1,8 @@
-import { Building2, Flag, LayoutDashboard, ScrollText, ShieldCheck, UsersRound } from 'lucide-react'
+import { BadgeCheck, Flag, LayoutDashboard, ScrollText, ShieldCheck, Star, UsersRound } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import type { NavSection } from './types'
 
+/** Модератор видит обзор, жалобы и отзывы; администратор — весь раздел. Права проверяет сервер. */
 export const adminNavigation: NavSection = {
   id: 'admin',
   label: 'Администрирование',
@@ -10,16 +11,25 @@ export const adminNavigation: NavSection = {
   to: ROUTES.admin,
   match: ['/admin'],
   auth: true,
-  roles: ['admin'],
+  roles: ['admin', 'moderator'],
   groups: [
     {
-      id: 'admin',
+      id: 'moderation',
+      label: 'Модерация',
       items: [
         { id: 'overview', label: 'Обзор', to: ROUTES.admin, icon: LayoutDashboard, end: true },
-        { id: 'users', label: 'Пользователи', icon: UsersRound, soon: 'Этап 12' },
-        { id: 'companies', label: 'Проверка компаний', icon: Building2, soon: 'Этап 12' },
-        { id: 'reports', label: 'Жалобы', icon: Flag, soon: 'Этап 12' },
-        { id: 'audit', label: 'Журнал действий', icon: ScrollText, soon: 'Этап 12' },
+        { id: 'reports', label: 'Жалобы', to: ROUTES.adminReports, icon: Flag },
+        { id: 'reviews', label: 'Отзывы о работодателях', to: ROUTES.adminReviews, icon: Star },
+      ],
+    },
+    {
+      id: 'admin',
+      label: 'Администратор',
+      roles: ['admin'],
+      items: [
+        { id: 'users', label: 'Пользователи', to: ROUTES.adminUsers, icon: UsersRound },
+        { id: 'companies', label: 'Проверка компаний', to: ROUTES.adminCompanies, icon: BadgeCheck },
+        { id: 'audit', label: 'Журнал действий', to: ROUTES.adminAudit, icon: ScrollText },
       ],
     },
   ],

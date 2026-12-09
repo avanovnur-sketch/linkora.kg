@@ -563,6 +563,20 @@ export type Database = {
       delete_company_review: { Args: { p_id: string }; Returns: undefined }
       reply_company_review: { Args: { p_id: string; p_reply: string }; Returns: undefined }
       moderate_company_review: { Args: { p_id: string; p_status: string }; Returns: undefined }
+      // Админ-панель и проверка компаний (права проверяются в функциях)
+      admin_overview: { Args: never; Returns: Json }
+      admin_list_reports: { Args: { p_status?: string; p_limit?: number; p_offset?: number }; Returns: Json }
+      admin_resolve_report: { Args: { p_id: string; p_status: string; p_hide?: boolean }; Returns: number }
+      admin_restore_content: { Args: { p_type: string; p_id: string }; Returns: undefined }
+      admin_list_users: { Args: { p_search?: string; p_type?: string; p_limit?: number; p_offset?: number }; Returns: Json }
+      admin_set_role: { Args: { p_user_id: string; p_role: string; p_on: boolean }; Returns: undefined }
+      admin_list_verifications: { Args: { p_status?: string; p_limit?: number; p_offset?: number }; Returns: Json }
+      admin_decide_verification: { Args: { p_id: string; p_approve: boolean; p_note?: string }; Returns: undefined }
+      admin_set_company_verified: { Args: { p_company_id: string; p_on: boolean }; Returns: undefined }
+      admin_list_company_reviews: { Args: { p_status?: string; p_limit?: number; p_offset?: number }; Returns: Json }
+      admin_list_actions: { Args: { p_limit?: number; p_offset?: number }; Returns: Json }
+      request_company_verification: { Args: { p_message: string; p_links?: string[] }; Returns: string }
+      get_my_verification_request: { Args: never; Returns: Json }
       bump_job: { Args: { p_job_id: string }; Returns: string }
       set_application_status: {
         Args: {
