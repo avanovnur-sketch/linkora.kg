@@ -101,7 +101,7 @@ export const jobsService = {
       await supabase
         .from('jobs')
         .select(
-          'id, company_id, title, description, responsibilities, requirements, conditions, specialization, employment_type, experience_level, work_format, country, city, salary_min, salary_max, salary_currency, skills, status, published_at, closed_at, applications_count, expires_at, bumped_at, created_at, updated_at',
+          'id, company_id, title, description, responsibilities, requirements, conditions, specialization, employment_type, experience_level, work_format, country, city, salary_min, salary_max, salary_currency, skills, status, published_at, closed_at, applications_count, expires_at, bumped_at, featured_until, created_at, updated_at',
         )
         .eq('company_id', userId)
         .order('created_at', { ascending: false }),
@@ -114,7 +114,7 @@ export const jobsService = {
       await supabase
         .from('jobs')
         .select(
-          'id, company_id, title, description, responsibilities, requirements, conditions, specialization, employment_type, experience_level, work_format, country, city, salary_min, salary_max, salary_currency, skills, status, published_at, closed_at, applications_count, expires_at, bumped_at, created_at, updated_at',
+          'id, company_id, title, description, responsibilities, requirements, conditions, specialization, employment_type, experience_level, work_format, country, city, salary_min, salary_max, salary_currency, skills, status, published_at, closed_at, applications_count, expires_at, bumped_at, featured_until, created_at, updated_at',
         )
         .eq('id', id)
         .maybeSingle(),

@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Layers,
   MessageCircle,
+  Pin,
   Quote,
   Reply,
   ShieldCheck,
@@ -20,6 +21,7 @@ import {
   ThumbsUp,
   UserPlus,
   UsersRound,
+  Wallet,
   type LucideIcon,
 } from 'lucide-react'
 import { REACTION_EMOJI } from '@/constants/community'
@@ -75,6 +77,16 @@ export function describeNotification(n: AppNotification, myUsername?: string | n
       return { text: 'Компания подтверждена — отметка уже видна в профиле и вакансиях', href: ROUTES.companyProfile, icon: BadgeCheck }
     case 'verification_rejected':
       return { text: 'Заявка на проверку компании отклонена', excerpt: d.excerpt, href: ROUTES.companyProfile, icon: ShieldX }
+    case 'billing_order_new':
+      return { text: `сообщает об оплате заявки ${order(d.number)}: ${d.title ?? ''}`, excerpt: d.excerpt, href: ROUTES.adminBilling, icon: Wallet }
+    case 'billing_order_paid':
+      return {
+        text: `Оплата заявки ${order(d.number)} подтверждена — вакансия ${q(d.excerpt)} закреплена`,
+        href: d.job_id ? ROUTES.jobDetail(d.job_id) : ROUTES.jobsPromotion,
+        icon: Pin,
+      }
+    case 'billing_order_rejected':
+      return { text: `Заявка на оплату ${order(d.number)} отклонена`, excerpt: d.excerpt, href: ROUTES.jobsPromotion, icon: Wallet }
     case 'job_application':
       return { text: `Новый отклик на вакансию ${title}`, href: ROUTES.jobsCandidates, icon: Briefcase }
     case 'application_status': {

@@ -96,6 +96,12 @@ export const queryKeys = {
   adminList: (kind: string, filters: unknown) => ['admin', 'list', kind, filters] as const,
   myVerification: (userId: string) => ['verification', userId] as const,
 
+  // Платное продвижение. Общий префикс 'billing'.
+  billingAll: () => ['billing'] as const,
+  billingCatalog: () => ['billing', 'catalog'] as const,
+  myBillingOrders: (userId: string) => ['billing', 'my', userId] as const,
+  adminBillingSettings: () => ['admin', 'billing-settings'] as const,
+
   // Уведомления. Общий префикс 'notifications' — сбрасывается по событию Realtime.
   notificationsAll: () => ['notifications'] as const,
   notifications: (userId: string, unreadOnly: boolean) => ['notifications', 'list', userId, unreadOnly] as const,

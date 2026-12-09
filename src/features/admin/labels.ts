@@ -29,6 +29,10 @@ export const ACTION_LABEL: Record<string, string> = {
   company_unverified: 'Отметка «Подтверждена» снята',
   review_hidden: 'Отзыв о работодателе скрыт',
   review_published: 'Отзыв о работодателе возвращён',
+  billing_product_updated: 'Изменена платная услуга',
+  billing_instructions_updated: 'Изменены реквизиты для оплаты',
+  billing_order_paid: 'Оплата подтверждена, вакансия закреплена',
+  billing_order_rejected: 'Заявка на оплату отклонена',
 }
 
 export const ROLE_LABEL = { moderator: 'Модератор', admin: 'Администратор' } as const

@@ -1,4 +1,4 @@
-import { BadgeCheck, Flag, LayoutDashboard, ScrollText, ShieldCheck, Star, UsersRound } from 'lucide-react'
+import { BadgeCheck, Flag, LayoutDashboard, ScrollText, ShieldCheck, Star, UsersRound, Wallet } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import type { NavSection } from './types'
 
@@ -29,6 +29,7 @@ export const adminNavigation: NavSection = {
       items: [
         { id: 'users', label: 'Пользователи', to: ROUTES.adminUsers, icon: UsersRound },
         { id: 'companies', label: 'Проверка компаний', to: ROUTES.adminCompanies, icon: BadgeCheck },
+        { id: 'billing', label: 'Оплаты', to: ROUTES.adminBilling, icon: Wallet },
         { id: 'audit', label: 'Журнал действий', to: ROUTES.adminAudit, icon: ScrollText },
       ],
     },

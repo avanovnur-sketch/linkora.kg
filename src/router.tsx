@@ -79,6 +79,7 @@ export const router = createBrowserRouter([
           { path: ROUTES.communityGroups, element: <P.GroupsPage />, handle: t('Группы') },
           { path: '/community/groups/:slug', element: <P.GroupPage />, handle: t('Группа') },
           { path: '/u/:username', element: <P.PublicProfilePage />, handle: t('Профиль') },
+          { path: ROUTES.business, element: <P.BusinessPage />, handle: t('Для бизнеса') },
           { path: ROUTES.terms, element: <P.TermsPage />, handle: t('Условия использования') },
           { path: ROUTES.privacyPolicy, element: <P.PrivacyPolicyPage />, handle: t('Политика конфиденциальности') },
 
@@ -136,6 +137,7 @@ export const router = createBrowserRouter([
                       { path: ROUTES.jobsNew, element: <P.JobEditorPage />, handle: t('Новая вакансия') },
                       { path: '/jobs/:id/edit', element: <P.JobEditorPage />, handle: t('Редактирование вакансии') },
                       { path: ROUTES.jobsCandidates, element: <P.CandidatesPage />, handle: t('Кандидаты') },
+                      { path: ROUTES.jobsPromotion, element: <P.PromotionPage />, handle: t('Продвижение вакансий') },
                     ],
                   },
                 ],
@@ -161,6 +163,7 @@ export const router = createBrowserRouter([
                       { path: ROUTES.adminUsers, element: <P.AdminUsersPage />, handle: t('Пользователи') },
                       { path: ROUTES.adminCompanies, element: <P.AdminCompaniesPage />, handle: t('Проверка компаний') },
                       { path: ROUTES.adminAudit, element: <P.AdminAuditPage />, handle: t('Журнал действий') },
+                      { path: ROUTES.adminBilling, element: <P.AdminBillingPage />, handle: t('Оплаты') },
                     ],
                   },
                 ],

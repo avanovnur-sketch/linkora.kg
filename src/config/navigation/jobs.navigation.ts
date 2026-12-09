@@ -1,4 +1,4 @@
-import { BellRing, Briefcase, ClipboardList, Heart, Plus, Send, UsersRound } from 'lucide-react'
+import { BellRing, Briefcase, ClipboardList, Heart, Pin, Plus, Send, UsersRound } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import type { NavSection } from './types'
 
@@ -26,6 +26,7 @@ export const jobsNavigation: NavSection = {
         { id: 'my', label: 'Мои вакансии', to: ROUTES.jobsMy, icon: ClipboardList },
         { id: 'new', label: 'Разместить вакансию', to: ROUTES.jobsNew, icon: Plus },
         { id: 'candidates', label: 'Кандидаты', to: ROUTES.jobsCandidates, icon: UsersRound },
+        { id: 'promotion', label: 'Продвижение', to: ROUTES.jobsPromotion, icon: Pin },
       ],
     },
   ],

@@ -19,6 +19,10 @@ export type AdminOverview = {
   jobs_open: number
   reviews_hidden: number
   posts_7d: number
+  /** Только для администратора, у модератора null */
+  billing_pending: number | null
+  billing_paid_30d: number | null
+  jobs_featured: number
 }
 
 export type ReportStatus = 'open' | 'resolved' | 'dismissed'

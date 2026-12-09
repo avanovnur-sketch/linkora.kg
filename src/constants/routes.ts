@@ -37,6 +37,10 @@ export const ROUTES = {
   jobsMy: '/jobs/my',
   jobsAlerts: '/jobs/alerts',
   jobsCandidates: '/jobs/candidates',
+  /** Заявки компании на платное продвижение */
+  jobsPromotion: '/jobs/promotion',
+  /** Публичная страница: что бесплатно и что платно для компаний */
+  business: '/business',
   projects: '/projects',
   projectDetail: (id: string) => `/projects/${encodeURIComponent(id)}`,
   projectEdit: (id: string) => `/projects/${encodeURIComponent(id)}/edit`,
@@ -88,6 +92,7 @@ export const ROUTES = {
   adminUsers: '/admin/users',
   adminCompanies: '/admin/companies',
   adminAudit: '/admin/audit',
+  adminBilling: '/admin/billing',
 
   publicProfile: (username: string) => `/u/${encodeURIComponent(username)}`,
   terms: '/terms',

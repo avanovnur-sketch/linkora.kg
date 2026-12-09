@@ -262,6 +262,8 @@ export type JobRow = {
   /** Когда вакансию последний раз поднимали наверх списка */
   bumped_at: string | null
   expiry_warned_at: string | null
+  /** До какого момента вакансия закреплена первой в каталоге (меняет только подтверждённая оплата) */
+  featured_until: string | null
   search: unknown
 } & Timestamps
 
@@ -577,6 +579,18 @@ export type Database = {
       admin_list_actions: { Args: { p_limit?: number; p_offset?: number }; Returns: Json }
       request_company_verification: { Args: { p_message: string; p_links?: string[] }; Returns: string }
       get_my_verification_request: { Args: never; Returns: Json }
+      // Платное продвижение вакансий (оплата по реквизитам, подтверждает администратор)
+      get_billing_catalog: { Args: never; Returns: Json }
+      create_billing_order: { Args: { p_product_code: string; p_job_id: string }; Returns: string }
+      submit_billing_payment: { Args: { p_order_id: string; p_note: string }; Returns: undefined }
+      cancel_billing_order: { Args: { p_order_id: string }; Returns: undefined }
+      get_my_billing_orders: { Args: never; Returns: Json }
+      admin_get_billing_settings: { Args: never; Returns: Json }
+      admin_update_billing_product: { Args: { p_code: string; p_price?: number; p_active: boolean }; Returns: undefined }
+      admin_set_billing_instructions: { Args: { p_text: string }; Returns: undefined }
+      admin_list_billing_orders: { Args: { p_status?: string; p_limit?: number; p_offset?: number }; Returns: Json }
+      admin_confirm_billing_order: { Args: { p_id: string }; Returns: string }
+      admin_reject_billing_order: { Args: { p_id: string; p_note: string }; Returns: undefined }
       bump_job: { Args: { p_job_id: string }; Returns: string }
       set_application_status: {
         Args: {

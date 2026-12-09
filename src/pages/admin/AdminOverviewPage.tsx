@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { Link } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
-import { BadgeCheck, Briefcase, Building2, EyeOff, Flag, MessageSquareText, UserPlus, UsersRound, UserX } from 'lucide-react'
+import { BadgeCheck, Briefcase, Building2, EyeOff, Flag, MessageSquareText, Pin, UserPlus, UsersRound, UserX, Wallet } from 'lucide-react'
 import { Card, PageHeader } from '@/components/ui/display'
 import { ErrorState } from '@/components/ui/ErrorState'
 import { SkeletonCard } from '@/components/ui/Skeleton'
@@ -73,6 +73,11 @@ export default function AdminOverviewPage() {
                   }}
                 />
               )}
+              {q.data.is_admin && q.data.billing_pending !== null && (
+                <StatCard
+                  s={{ label: 'Оплаты на проверке', value: q.data.billing_pending, icon: Wallet, to: ROUTES.adminBilling, attention: true }}
+                />
+              )}
               <StatCard s={{ label: 'Скрытые отзывы о работодателях', value: q.data.reviews_hidden, icon: EyeOff, to: ROUTES.adminReviews }} />
             </div>
           </section>
@@ -95,7 +100,14 @@ export default function AdminOverviewPage() {
             <h2 className="mb-3 text-[15px] font-semibold">Активность</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               <StatCard s={{ label: 'Открытые вакансии', value: q.data.jobs_open, icon: Briefcase, to: ROUTES.jobs }} />
-              <StatCard s={{ label: 'Публикаций за 7 дней', value: q.data.posts_7d, icon: MessageSquareText, to: ROUTES.community }} />            </div>
+              <StatCard s={{ label: 'Публикаций за 7 дней', value: q.data.posts_7d, icon: MessageSquareText, to: ROUTES.community }} />
+              <StatCard s={{ label: 'Закреплённые вакансии', value: q.data.jobs_featured, icon: Pin }} />
+              {q.data.is_admin && q.data.billing_paid_30d !== null && (
+                <StatCard
+                  s={{ label: 'Подтверждено оплат за 30 дней', value: q.data.billing_paid_30d, icon: Wallet, to: ROUTES.adminBilling, hint: 'Сумма в сомах' }}
+                />
+              )}
+            </div>
           </section>
         </div>
       )}

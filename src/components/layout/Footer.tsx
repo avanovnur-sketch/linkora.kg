@@ -12,6 +12,9 @@ export function Footer() {
           © {YEAR} {BRAND.name} · {BRAND.domain}
         </p>
         <nav aria-label="Документы" className="flex flex-wrap gap-x-5 gap-y-1">
+          <Link to={ROUTES.business} className="hover:text-fg">
+            Для бизнеса
+          </Link>
           <Link to={ROUTES.terms} className="hover:text-fg">
             Условия использования
           </Link>

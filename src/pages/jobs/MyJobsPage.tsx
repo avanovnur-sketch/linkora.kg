@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowUpToLine, CalendarPlus, ClipboardList, Eye, Lock, MoreHorizontal, Pencil, Plus, RotateCcw, Trash2, UsersRound } from 'lucide-react'
+import { ArrowUpToLine, CalendarPlus, ClipboardList, Eye, Lock, MoreHorizontal, Pencil, Pin, Plus, RotateCcw, Trash2, UsersRound } from 'lucide-react'
 import { useConfirm } from '@/components/feedback/ConfirmDialog'
 import { Button } from '@/components/ui/Button'
 import { Badge, Card, EmptyState, PageHeader } from '@/components/ui/display'
@@ -12,12 +12,15 @@ import { useToast } from '@/components/ui/Toast'
 import { EMPLOYMENT_LABELS, EXPERIENCE_LABELS } from '@/constants/jobs'
 import { ROUTES } from '@/constants/routes'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { formatDay, isFeaturedNow } from '@/features/billing/format'
+import { PromoteDialog } from '@/features/billing/PromoteDialog'
 import { formatPublished, formatSalary } from '@/features/jobs/format'
 import { jobLifetime } from '@/features/jobs/lifetime'
 import { JobStatusBadge } from '@/features/jobs/StatusBadges'
 import { cn } from '@/lib/cn'
 import { getErrorMessage } from '@/lib/errors'
 import { queryKeys } from '@/lib/queryKeys'
+import { billingService } from '@/services/billing.service'
 import { jobsService } from '@/services/jobs.service'
 import type { Enums, JobRow } from '@/types/database'
 import { pluralize } from '@/utils/format'
@@ -26,6 +29,10 @@ export default function MyJobsPage() {
   const { user } = useAuth()
   const jobs = useQuery({ queryKey: queryKeys.myJobs(user!.id), queryFn: () => jobsService.listMine(user!.id) })
   const candidates = useQuery({ queryKey: queryKeys.candidates(user!.id), queryFn: () => jobsService.candidates() })
+  // Кнопку «Закрепить» показываем, только когда администратор включил услуги и заполнил реквизиты
+  const catalog = useQuery({ queryKey: queryKeys.billingCatalog(), queryFn: billingService.catalog })
+  const canPromote = !!catalog.data?.payments_enabled && (catalog.data?.products.length ?? 0) > 0
+  const [promoting, setPromoting] = useState<JobRow | null>(null)
 
   const newByJob = useMemo(() => {
     const m = new Map<string, number>()
@@ -69,15 +76,21 @@ export default function MyJobsPage() {
       ) : (
         <div className="space-y-4">
           {jobs.data.map((job) => (
-            <MyJobCard key={job.id} job={job} newCount={newByJob.get(job.id) ?? 0} />
+            <MyJobCard
+              key={job.id}
+              job={job}
+              newCount={newByJob.get(job.id) ?? 0}
+              onPromote={canPromote ? () => setPromoting(job) : undefined}
+            />
           ))}
         </div>
       )}
+      <PromoteDialog job={promoting} onClose={() => setPromoting(null)} />
     </>
   )
 }
 
-function MyJobCard({ job, newCount }: { job: JobRow; newCount: number }) {
+function MyJobCard({ job, newCount, onPromote }: { job: JobRow; newCount: number; onPromote?: () => void }) {
   const toast = useToast()
   const confirm = useConfirm()
   const queryClient = useQueryClient()
@@ -125,6 +138,7 @@ function MyJobCard({ job, newCount }: { job: JobRow; newCount: number }) {
     }, 'Вакансия поднята наверх каталога')
 
   const life = jobLifetime(job)
+  const featured = job.status === 'published' && isFeaturedNow(job.featured_until)
   const meta = [EMPLOYMENT_LABELS[job.employment_type], EXPERIENCE_LABELS[job.experience_level], job.city].filter(Boolean).join(' · ')
 
   return (
@@ -136,6 +150,11 @@ function MyJobCard({ job, newCount }: { job: JobRow; newCount: number }) {
               {job.title}
             </Link>
             <JobStatusBadge status={job.status} />
+            {featured && (
+              <Badge tone="primary">
+                <Pin className="size-3" aria-hidden /> Закреплена до {formatDay(job.featured_until)}
+              </Badge>
+            )}
           </div>
           <p className="mt-1 text-sm text-muted">
             {formatSalary(job)} · {meta}
@@ -172,6 +191,11 @@ function MyJobCard({ job, newCount }: { job: JobRow; newCount: number }) {
               title={life.canBump ? 'Поднять вакансию наверх каталога' : `Поднять снова можно после ${life.nextBumpLabel}`}
             >
               <ArrowUpToLine className="size-4" /> Поднять
+            </Button>
+          )}
+          {onPromote && life && !life.expired && (
+            <Button variant="outline" size="sm" disabled={busy} onClick={onPromote} title="Закрепить первой в каталоге (платно)">
+              <Pin className="size-4" /> {featured ? 'Продлить закрепление' : 'Закрепить'}
             </Button>
           )}
           {job.status !== 'draft' && (

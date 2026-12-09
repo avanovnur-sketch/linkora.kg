@@ -1,5 +1,5 @@
 import { Link } from 'react-router'
-import { BadgeCheck, Briefcase, Clock, MapPin } from 'lucide-react'
+import { BadgeCheck, Briefcase, Clock, MapPin, Pin } from 'lucide-react'
 import { Avatar, Badge, Card } from '@/components/ui/display'
 import { APPLICATION_STATUS_FOR_APPLICANT, APPLICATION_STATUS_TONES, EMPLOYMENT_LABELS, EXPERIENCE_LABELS } from '@/constants/jobs'
 import { ROUTES } from '@/constants/routes'
@@ -21,7 +21,7 @@ export function JobCardItem({ job }: { job: JobCard }) {
   const closed = job.status === 'closed'
 
   return (
-    <Card className="group relative p-5 transition-colors hover:border-border-strong sm:p-6">
+    <Card className={cn('group relative p-5 transition-colors hover:border-border-strong sm:p-6', job.is_featured && 'border-primary/40')}>
       <div className="flex items-start gap-4">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -30,6 +30,11 @@ export function JobCardItem({ job }: { job: JobCard }) {
                 {job.title}
               </Link>
             </h3>
+            {job.is_featured && (
+              <Badge tone="primary">
+                <Pin className="size-3" aria-hidden /> Закреплено
+              </Badge>
+            )}
             {closed && <Badge tone="warning">Закрыта</Badge>}
             {match && match.percent > 0 && (
               <Badge tone={matchTone(match.percent)}>

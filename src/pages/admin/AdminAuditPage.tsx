@@ -7,12 +7,22 @@ import { UserLine } from '@/features/public-profile/SocialProof'
 import { adminService } from '@/services/admin.service'
 import type { AdminAction } from '@/types/admin'
 
+const OTHER_TARGET: Record<string, string> = { company: 'Компания', billing_product: 'Платная услуга', billing_settings: 'Настройки оплаты' }
+
 function detailText(a: AdminAction): string | null {
   const d = a.details ?? {}
   const parts: string[] = []
   if (typeof d.role === 'string') parts.push(ROLE_LABEL[d.role as keyof typeof ROLE_LABEL] ?? d.role)
   if (typeof d.closed === 'number' && d.closed > 1) parts.push(`закрыто жалоб: ${d.closed}`)
   if (typeof d.note === 'string' && d.note) parts.push(`«${d.note}»`)
+  // Оплаты
+  if (typeof d.order === 'number') parts.push(`заявка №${d.order}`)
+  if (typeof d.amount_kgs === 'number') parts.push(`${d.amount_kgs.toLocaleString('ru-RU')} сом`)
+  if (a.action === 'billing_product_updated') {
+    parts.push(typeof d.price_kgs === 'number' ? `цена ${d.price_kgs.toLocaleString('ru-RU')} сом` : 'без цены')
+    parts.push(d.is_active ? 'включена' : 'выключена')
+  }
+  if (a.action === 'billing_instructions_updated' && d.empty) parts.push('реквизиты очищены — оплата выключена')
   return parts.length ? parts.join(' · ') : null
 }
 
@@ -35,7 +45,7 @@ export default function AdminAuditPage() {
               <div className="min-w-0 flex-1 basis-60">
                 <p className="text-[14px] font-medium">{ACTION_LABEL[a.action] ?? a.action}</p>
                 <p className="text-[12.5px] text-muted">
-                  {TARGET_LABEL[a.target_type as keyof typeof TARGET_LABEL] ?? (a.target_type === 'company' ? 'Компания' : a.target_type)}
+                  {TARGET_LABEL[a.target_type as keyof typeof TARGET_LABEL] ?? OTHER_TARGET[a.target_type] ?? a.target_type}
                   {details && ` · ${details}`}
                 </p>
               </div>

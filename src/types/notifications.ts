@@ -29,6 +29,9 @@ export type NotificationType =
   | 'verification_request'
   | 'verification_approved'
   | 'verification_rejected'
+  | 'billing_order_new'
+  | 'billing_order_paid'
+  | 'billing_order_rejected'
 
 /** Снимок данных события: что именно произошло (название, статус и т.д.) */
 export type NotificationData = {

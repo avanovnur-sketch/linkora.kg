@@ -27,6 +27,8 @@ export type JobCard = {
   status: Enums<'job_status'>
   published_at: string | null
   closed_at: string | null
+  /** Оплачено закрепление: вакансия первой в каталоге */
+  is_featured: boolean
   company: JobCompany
   is_favorite: boolean
   my_application_status: Enums<'application_status'> | null
