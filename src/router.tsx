@@ -80,6 +80,7 @@ export const router = createBrowserRouter([
           { path: '/community/groups/:slug', element: <P.GroupPage />, handle: t('Группа') },
           { path: '/u/:username', element: <P.PublicProfilePage />, handle: t('Профиль') },
           { path: ROUTES.business, element: <P.BusinessPage />, handle: t('Для бизнеса') },
+          { path: ROUTES.help, element: <P.HelpPage />, handle: t('Справка') },
           { path: ROUTES.terms, element: <P.TermsPage />, handle: t('Условия использования') },
           { path: ROUTES.privacyPolicy, element: <P.PrivacyPolicyPage />, handle: t('Политика конфиденциальности') },
 

@@ -35,6 +35,7 @@ export const JobEditorPage = lazy(() => import('@/pages/jobs/JobEditorPage'))
 export const CandidatesPage = lazy(() => import('@/pages/jobs/CandidatesPage'))
 export const PromotionPage = lazy(() => import('@/pages/jobs/PromotionPage'))
 export const BusinessPage = lazy(() => import('@/pages/business/BusinessPage'))
+export const HelpPage = lazy(() => import('@/pages/help/HelpPage'))
 
 export const ProjectsCatalogPage = lazy(() => import('@/pages/projects/ProjectsCatalogPage'))
 export const ProjectDetailPage = lazy(() => import('@/pages/projects/ProjectDetailPage'))

@@ -15,6 +15,9 @@ export function Footer() {
           <Link to={ROUTES.business} className="hover:text-fg">
             Для бизнеса
           </Link>
+          <Link to={ROUTES.help} className="hover:text-fg">
+            Справка
+          </Link>
           <Link to={ROUTES.terms} className="hover:text-fg">
             Условия использования
           </Link>

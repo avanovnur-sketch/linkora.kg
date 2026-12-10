@@ -41,6 +41,7 @@ export const ROUTES = {
   jobsPromotion: '/jobs/promotion',
   /** Публичная страница: что бесплатно и что платно для компаний */
   business: '/business',
+  help: '/help',
   projects: '/projects',
   projectDetail: (id: string) => `/projects/${encodeURIComponent(id)}`,
   projectEdit: (id: string) => `/projects/${encodeURIComponent(id)}/edit`,
