@@ -11,6 +11,7 @@ import { cn } from '@/lib/cn'
 import { queryKeys } from '@/lib/queryKeys'
 import { socialProofService } from '@/services/socialProof.service'
 import { pluralize } from '@/utils/format'
+import { INTL_LOCALE } from '@/i18n/locale'
 
 /**
  * «Кто смотрел профиль»: просмотры за 7 и 30 дней, график за две недели, последние зрители.
@@ -87,7 +88,7 @@ function ViewsBody({ data }: { data: NonNullable<Awaited<ReturnType<typeof socia
         {data.by_day.map((d) => (
           <span
             key={d.day}
-            title={`${new Date(d.day).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })}: ${d.count}`}
+            title={`${new Date(d.day).toLocaleDateString(INTL_LOCALE, { day: 'numeric', month: 'short' })}: ${d.count}`}
             className={cn('flex-1 rounded-t-sm', d.count ? 'bg-primary/70' : 'bg-surface-2')}
             style={{ height: `${Math.max(6, (d.count / max) * 100)}%` }}
           />

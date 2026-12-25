@@ -1,16 +1,15 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
-import { storageKey } from '@/constants/brand'
+import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react'
 import { ru, type Dictionary } from './locales/ru'
+import { CURRENT_LOCALE, changeLocale, type Locale } from './locale'
+import { translateString } from './domTranslate'
 
 /**
- * Минимальная i18n-архитектура без внешних зависимостей.
- * Чтобы добавить кыргызский или английский:
- *   1. создайте src/i18n/locales/ky.ts (или en.ts) с объектом типа Dictionary;
- *   2. добавьте его в DICTIONARIES ниже.
+ * Языки интерфейса: русский (исходный), кыргызский и английский.
+ * Словарь ru — эталон; для ky и en его строки переводятся тем же словарём,
+ * что и остальной интерфейс (src/i18n/dom/*.json), см. domTranslate.ts.
  */
-export type Locale = 'ru' | 'ky' | 'en'
-
-const DICTIONARIES: Partial<Record<Locale, Dictionary>> = { ru }
+export type { Locale } from './locale'
+export { LOCALES } from './locale'
 
 type I18nContextValue = {
   locale: Locale
@@ -21,18 +20,19 @@ type I18nContextValue = {
 
 const I18nContext = createContext<I18nContextValue | null>(null)
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>(() => {
-    const saved = localStorage.getItem(storageKey('locale')) as Locale | null
-    return saved && DICTIONARIES[saved] ? saved : 'ru'
-  })
+function translateDeep<T>(value: T): T {
+  if (typeof value === 'string') return (translateString(value)?.trim() ?? value) as T
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, translateDeep(v)])) as T
+  }
+  return value
+}
 
-  const setLocale = useCallback((l: Locale) => {
-    if (!DICTIONARIES[l]) return
-    localStorage.setItem(storageKey('locale'), l)
-    document.documentElement.lang = l
-    setLocaleState(l)
-  }, [])
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const locale = CURRENT_LOCALE
+  const t = useMemo(() => (locale === 'ru' ? ru : translateDeep(ru)), [locale])
+
+  const setLocale = useCallback((l: Locale) => changeLocale(l), [])
 
   const format = useCallback(
     (template: string, vars: Record<string, string | number>) =>
@@ -40,10 +40,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     [],
   )
 
-  const value = useMemo(
-    () => ({ locale, t: DICTIONARIES[locale] ?? ru, setLocale, format }),
-    [locale, setLocale, format],
-  )
+  const value = useMemo(() => ({ locale, t, setLocale, format }), [locale, t, setLocale, format])
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>
 }
 

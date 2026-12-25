@@ -14,7 +14,7 @@ import { useAuth } from '@/features/auth/AuthProvider'
 import { PasswordStrength } from '@/features/auth/PasswordStrength'
 import { useTheme, type ThemePreference } from '@/features/theme/ThemeProvider'
 import { useSubmitLock } from '@/hooks/useSubmitLock'
-import { useI18n } from '@/i18n'
+import { LOCALES, useI18n, type Locale } from '@/i18n'
 import { getErrorMessage } from '@/lib/errors'
 import { changeEmailSchema, resetPasswordSchema, type ChangeEmailValues, type ResetPasswordValues } from '@/schemas/auth'
 import { authService } from '@/services/auth.service'
@@ -145,7 +145,7 @@ function PasswordCard() {
 function PreferencesCard() {
   const { user } = useAuth()
   const { theme, setTheme } = useTheme()
-  const { locale } = useI18n()
+  const { locale, setLocale } = useI18n()
   const toast = useToast()
   const [prefs, setPrefs] = useState<UserPreferencesRow | null>(null)
 
@@ -186,16 +186,20 @@ function PreferencesCard() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-medium">Язык интерфейса</p>
-            <p className="text-[13px] text-muted">Кыргызский и английский появятся позже</p>
+            <p className="text-[13px] text-muted">Кыргызча, Русский, English</p>
           </div>
-          <Select className="w-48" value={locale} onChange={() => undefined} aria-label="Язык интерфейса">
-            <option value="ru">Русский</option>
-            <option value="ky" disabled>
-              Кыргызча — скоро
-            </option>
-            <option value="en" disabled>
-              English — soon
-            </option>
+          <Select
+            className="w-48"
+            value={locale}
+            onChange={(e) => setLocale(e.target.value as Locale)}
+            aria-label="Язык интерфейса"
+            data-no-translate
+          >
+            {LOCALES.map((l) => (
+              <option key={l.value} value={l.value}>
+                {l.label}
+              </option>
+            ))}
           </Select>
         </div>
         {prefs && (

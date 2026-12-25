@@ -1,6 +1,7 @@
 import type { ProjectCard, ProjectFilters } from '@/types/projects'
+import { INTL_LOCALE } from '@/i18n/locale'
 
-const nf = new Intl.NumberFormat('ru-RU')
+const nf = new Intl.NumberFormat(INTL_LOCALE)
 
 /** «1 500 USD», «Бесплатно», «Цена договорная», «от 1 500 USD · торг» */
 export function formatPrice(p: Pick<ProjectCard, 'price' | 'currency' | 'price_negotiable' | 'license'>) {

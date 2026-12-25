@@ -1,6 +1,7 @@
 import { ROUTES } from '@/constants/routes'
 import type { AdminReport } from '@/types/admin'
 import type { ReportTarget } from '@/types/messenger'
+import { INTL_LOCALE } from '@/i18n/locale'
 
 export const TARGET_LABEL: Record<ReportTarget, string> = {
   post: 'Публикация',
@@ -48,5 +49,5 @@ export function reportHref(r: AdminReport): string | null {
 
 export function formatDate(iso: string | null | undefined) {
   if (!iso) return '—'
-  return new Date(iso).toLocaleString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+  return new Date(iso).toLocaleString(INTL_LOCALE, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 }

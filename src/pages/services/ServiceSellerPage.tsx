@@ -14,8 +14,9 @@ import { ServiceCardItem } from '@/features/services/ServiceCardItem'
 import { getErrorMessage } from '@/lib/errors'
 import { queryKeys } from '@/lib/queryKeys'
 import { marketService, SERVICES_PAGE_SIZE } from '@/services/market.service'
+import { INTL_LOCALE } from '@/i18n/locale'
 
-const monthYear = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' })
+const monthYear = new Intl.DateTimeFormat(INTL_LOCALE, { month: 'long', year: 'numeric' })
 
 /** Витрина продавца: услуги, рейтинг и отзывы */
 export default function ServiceSellerPage() {

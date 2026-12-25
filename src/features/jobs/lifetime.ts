@@ -1,8 +1,9 @@
 import type { JobRow } from '@/types/database'
+import { INTL_LOCALE } from '@/i18n/locale'
 
 const DAY = 24 * 60 * 60 * 1000
-const dateFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' })
-const timeFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+const dateFmt = new Intl.DateTimeFormat(INTL_LOCALE, { day: 'numeric', month: 'long' })
+const timeFmt = new Intl.DateTimeFormat(INTL_LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
 
 /**
  * Срок жизни опубликованной вакансии — те же правила, что в базе (extend_job / bump_job):

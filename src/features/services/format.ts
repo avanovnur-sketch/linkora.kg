@@ -1,8 +1,9 @@
 import type { Enums } from '@/types/database'
 import type { ServiceFilters } from '@/types/services'
 import { pluralize } from '@/utils/format'
+import { INTL_LOCALE } from '@/i18n/locale'
 
-const nf = new Intl.NumberFormat('ru-RU')
+const nf = new Intl.NumberFormat(INTL_LOCALE)
 
 export function formatAmount(amount: number, currency: string) {
   return `${nf.format(amount)} ${currency}`

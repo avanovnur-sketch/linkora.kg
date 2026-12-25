@@ -1,5 +1,7 @@
-const monthYear = new Intl.DateTimeFormat('ru-RU', { month: 'long', year: 'numeric' })
-const fullDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' })
+import { INTL_LOCALE } from '@/i18n/locale'
+
+const monthYear = new Intl.DateTimeFormat(INTL_LOCALE, { month: 'long', year: 'numeric' })
+const fullDate = new Intl.DateTimeFormat(INTL_LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })
 
 function parse(d: string) {
   // YYYY-MM-DD интерпретируем как локальную дату, без сдвига часового пояса
@@ -24,7 +26,7 @@ export function formatPeriod(start?: string | null, end?: string | null, current
 }
 
 export function formatMoney(min?: number | null, max?: number | null, currency?: string | null) {
-  const nf = new Intl.NumberFormat('ru-RU')
+  const nf = new Intl.NumberFormat(INTL_LOCALE)
   const c = currency ?? ''
   if (min != null && max != null) return `${nf.format(min)} – ${nf.format(max)} ${c}`
   if (min != null) return `от ${nf.format(min)} ${c}`

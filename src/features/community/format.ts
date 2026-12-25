@@ -1,16 +1,17 @@
 import type { PostCore } from '@/types/community'
+import { INTL_LOCALE } from '@/i18n/locale'
 
-const dateTimeFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
-const dateTimeYearFmt = new Intl.DateTimeFormat('ru-RU', {
+const dateTimeFmt = new Intl.DateTimeFormat(INTL_LOCALE, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+const dateTimeYearFmt = new Intl.DateTimeFormat(INTL_LOCALE, {
   day: 'numeric',
   month: 'long',
   year: 'numeric',
   hour: '2-digit',
   minute: '2-digit',
 })
-const timeFmt = new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' })
-const dayMonthFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short' })
-const monthShortFmt = new Intl.DateTimeFormat('ru-RU', { month: 'short' })
+const timeFmt = new Intl.DateTimeFormat(INTL_LOCALE, { hour: '2-digit', minute: '2-digit' })
+const dayMonthFmt = new Intl.DateTimeFormat(INTL_LOCALE, { day: 'numeric', month: 'short' })
+const monthShortFmt = new Intl.DateTimeFormat(INTL_LOCALE, { month: 'short' })
 
 /** «5 мин назад», «2 ч назад», «вчера в 14:05», «12 марта» */
 export function formatAgo(iso: string, now = Date.now()) {

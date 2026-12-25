@@ -1,5 +1,6 @@
 import { formatMoney } from '@/utils/format'
 import type { JobCard, JobFilters } from '@/types/jobs'
+import { INTL_LOCALE } from '@/i18n/locale'
 
 /** Сколько фильтров выбрано (без поиска и сортировки) */
 export function countActiveFilters(f: JobFilters) {
@@ -25,8 +26,8 @@ export function formatLocation(job: Pick<JobCard, 'city' | 'country' | 'work_for
 }
 
 const dayMs = 24 * 60 * 60 * 1000
-const dateFmt = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' })
-const dateTimeFmt = new Intl.DateTimeFormat('ru-RU', {
+const dateFmt = new Intl.DateTimeFormat(INTL_LOCALE, { day: 'numeric', month: 'long' })
+const dateTimeFmt = new Intl.DateTimeFormat(INTL_LOCALE, {
   day: 'numeric',
   month: 'long',
   year: 'numeric',

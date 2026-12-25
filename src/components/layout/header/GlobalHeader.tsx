@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { MessagesSquare, Search } from 'lucide-react'
 import { Logo } from '@/components/layout/Logo'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
+import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher'
 import { Button } from '@/components/ui/Button'
 import { Kbd } from '@/components/ui/Tooltip'
 import { ROUTES } from '@/constants/routes'
@@ -44,6 +45,7 @@ export function GlobalHeader({ onOpenSearch }: { onOpenSearch: () => void }) {
             <Search className="size-[18px]" />
           </button>
 
+          <LanguageSwitcher />
           {initializing ? null : session ? (
             <>
               <Link

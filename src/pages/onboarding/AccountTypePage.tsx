@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router'
 import { Building2, Check, Code2, LogOut } from 'lucide-react'
 import { Logo } from '@/components/layout/Logo'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
+import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher'
 import { Button } from '@/components/ui/Button'
 import { Alert } from '@/components/ui/display'
 import { ROUTES } from '@/constants/routes'
@@ -46,6 +47,7 @@ export default function AccountTypePage() {
       <header className="flex items-center justify-between px-5 py-4 sm:px-8">
         <Logo />
         <div className="flex items-center gap-1">
+          <LanguageSwitcher />
           <ThemeToggle />
           <Button variant="ghost" size="sm" onClick={() => signOut()}>
             <LogOut className="size-4" /> {t.nav.signOut}

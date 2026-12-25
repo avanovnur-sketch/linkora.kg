@@ -1,4 +1,5 @@
 import type { ChatDetail, ChatListItem, LastMessage, Message, ReplyPreview } from '@/types/messenger'
+import { INTL_LOCALE } from '@/i18n/locale'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -24,8 +25,8 @@ export function formatChatTime(iso: string | null) {
   const diffDays = Math.round((startOfDay(now) - startOfDay(d)) / 86_400_000)
   if (diffDays === 0) return formatTime(iso)
   if (diffDays === 1) return 'вчера'
-  if (d.getFullYear() === now.getFullYear()) return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' })
-  return d.toLocaleDateString('ru-RU')
+  if (d.getFullYear() === now.getFullYear()) return d.toLocaleDateString(INTL_LOCALE, { day: 'numeric', month: 'short' })
+  return d.toLocaleDateString(INTL_LOCALE)
 }
 
 /** Разделитель дней в переписке */
@@ -35,7 +36,7 @@ export function formatDayLabel(iso: string) {
   const diffDays = Math.round((startOfDay(now) - startOfDay(d)) / 86_400_000)
   if (diffDays === 0) return 'Сегодня'
   if (diffDays === 1) return 'Вчера'
-  return d.toLocaleDateString('ru-RU', {
+  return d.toLocaleDateString(INTL_LOCALE, {
     day: 'numeric',
     month: 'long',
     ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' }),

@@ -6,6 +6,7 @@ import { ACTION_LABEL, formatDate, ROLE_LABEL, TARGET_LABEL } from '@/features/a
 import { UserLine } from '@/features/public-profile/SocialProof'
 import { adminService } from '@/services/admin.service'
 import type { AdminAction } from '@/types/admin'
+import { INTL_LOCALE } from '@/i18n/locale'
 
 const OTHER_TARGET: Record<string, string> = { company: 'Компания', billing_product: 'Платная услуга', billing_settings: 'Настройки оплаты' }
 
@@ -17,9 +18,9 @@ function detailText(a: AdminAction): string | null {
   if (typeof d.note === 'string' && d.note) parts.push(`«${d.note}»`)
   // Оплаты
   if (typeof d.order === 'number') parts.push(`заявка №${d.order}`)
-  if (typeof d.amount_kgs === 'number') parts.push(`${d.amount_kgs.toLocaleString('ru-RU')} сом`)
+  if (typeof d.amount_kgs === 'number') parts.push(`${d.amount_kgs.toLocaleString(INTL_LOCALE)} сом`)
   if (a.action === 'billing_product_updated') {
-    parts.push(typeof d.price_kgs === 'number' ? `цена ${d.price_kgs.toLocaleString('ru-RU')} сом` : 'без цены')
+    parts.push(typeof d.price_kgs === 'number' ? `цена ${d.price_kgs.toLocaleString(INTL_LOCALE)} сом` : 'без цены')
     parts.push(d.is_active ? 'включена' : 'выключена')
   }
   if (a.action === 'billing_instructions_updated' && d.empty) parts.push('реквизиты очищены — оплата выключена')

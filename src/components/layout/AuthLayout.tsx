@@ -3,6 +3,7 @@ import { AnimatedWaves } from '@/components/ui/AnimatedWaves'
 import { BRAND } from '@/constants/brand'
 import { BadgeCheck, Layers, ShieldCheck } from 'lucide-react'
 import { Logo } from './Logo'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { ThemeToggle } from './ThemeToggle'
 
 const YEAR = new Date().getFullYear()
@@ -49,7 +50,10 @@ export function AuthLayout({ title, subtitle, children }: { title: ReactNode; su
         <AnimatedWaves variant="ambient" className="fixed inset-x-0 bottom-0 -z-10 h-[30vh] lg:hidden" />
         <header className="flex items-center justify-between px-5 py-4 sm:px-8">
           <Logo className="lg:invisible" />
-          <ThemeToggle />
+          <div className="flex items-center gap-1">
+            <LanguageSwitcher />
+            <ThemeToggle />
+          </div>
         </header>
         <div className="flex flex-1 items-start justify-center px-5 pb-12 pt-4 sm:items-center sm:px-8">
           <div className="w-full max-w-[420px] animate-slide-up">

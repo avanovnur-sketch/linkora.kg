@@ -2,6 +2,7 @@ import { EMPLOYMENT_LABELS, EXPERIENCE_LABELS } from '@/constants/jobs'
 import type { Dictionary } from '@/i18n/locales/ru'
 import type { Enums, Json } from '@/types/database'
 import { EMPTY_JOB_FILTERS, type JobFilters } from '@/types/jobs'
+import { INTL_LOCALE } from '@/i18n/locale'
 
 /** Фильтры подписки в том виде, как их хранит база (пустые поля не сохраняются) */
 export type JobAlertFilters = {
@@ -64,7 +65,7 @@ export function describeAlert(f: JobFilters, t: Labels): string[] {
   parts.push(...f.experience.map((s) => EXPERIENCE_LABELS[s] ?? s))
   parts.push(...f.employment.map((s) => EMPLOYMENT_LABELS[s] ?? s))
   if (f.city) parts.push(f.city)
-  if (f.salaryFrom) parts.push(`от ${f.salaryFrom.toLocaleString('ru-RU')} ${f.currency}`)
+  if (f.salaryFrom) parts.push(`от ${f.salaryFrom.toLocaleString(INTL_LOCALE)} ${f.currency}`)
   return parts
 }
 

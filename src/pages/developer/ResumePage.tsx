@@ -14,8 +14,9 @@ import { useI18n } from '@/i18n'
 import { getErrorMessage } from '@/lib/errors'
 import { developerService } from '@/services/developer.service'
 import { formatMoney } from '@/utils/format'
+import { INTL_LOCALE } from '@/i18n/locale'
 
-const monthFmt = new Intl.DateTimeFormat('ru-RU', { month: 'short', year: 'numeric' })
+const monthFmt = new Intl.DateTimeFormat(INTL_LOCALE, { month: 'short', year: 'numeric' })
 const month = (d: string | null) => (d ? monthFmt.format(new Date(d)).replace(' г.', '') : '')
 const period = (start: string | null, end: string | null, current?: boolean) =>
   [month(start), current ? 'по наст. время' : month(end)].filter(Boolean).join(' — ')

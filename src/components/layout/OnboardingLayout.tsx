@@ -4,6 +4,7 @@ import { AnimatedWaves } from '@/components/ui/AnimatedWaves'
 import { Button } from '@/components/ui/Button'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { Logo } from './Logo'
+import { LanguageSwitcher } from './LanguageSwitcher'
 import { ThemeToggle } from './ThemeToggle'
 
 export function OnboardingLayout({ title, subtitle, children }: { title: ReactNode; subtitle?: ReactNode; children: ReactNode }) {
@@ -15,6 +16,7 @@ export function OnboardingLayout({ title, subtitle, children }: { title: ReactNo
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Logo />
           <div className="flex items-center gap-1">
+            <LanguageSwitcher />
             <ThemeToggle />
             <Button variant="ghost" size="sm" onClick={() => signOut()}>
               <LogOut className="size-4" /> <span className="hidden sm:inline">Выйти</span>
