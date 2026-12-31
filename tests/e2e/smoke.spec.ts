@@ -45,3 +45,10 @@ test('кабинет без входа отправляет на страниц�
   await page.goto('/dashboard')
   await expect(page).toHaveURL(/\/login/)
 })
+
+test('страница безопасности и код 2FA закрыты без входа', async ({ page }) => {
+  await page.goto('/dashboard/security')
+  await expect(page).toHaveURL(/\/login\?next=%2Fdashboard%2Fsecurity/)
+  await page.goto('/login/2fa')
+  await expect(page).toHaveURL(/\/login$/)
+})

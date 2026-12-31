@@ -1,6 +1,7 @@
 export const ROUTES = {
   home: '/',
   login: '/login',
+  loginMfa: '/login/2fa',
   register: '/register',
   checkEmail: '/auth/check-email',
   forgotPassword: '/forgot-password',
@@ -15,6 +16,7 @@ export const ROUTES = {
   dashboardAccount: '/dashboard/account',
   dashboardConnections: '/dashboard/connections',
   dashboardPrivacy: '/dashboard/privacy',
+  dashboardSecurity: '/dashboard/security',
   notifications: '/dashboard/notifications',
 
   // Разработчик

@@ -19,6 +19,11 @@ type AuthState = {
   passwordRecovery: boolean
   refreshProfile: () => Promise<ProfileRow | null>
   signOut: (scope?: 'local' | 'global') => Promise<void>
+  /** Включена 2FA, а вход выполнен только паролем: нужен код из приложения */
+  mfaRequired: boolean
+  /** true, пока проверяем уровень входа (пароль или пароль + код) */
+  mfaChecking: boolean
+  refreshMfa: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthState | null>(null)
@@ -33,6 +38,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   /** id пользователя, для которого профиль уже загружен */
   const [profileFor, setProfileFor] = useState<string | null>(null)
   const requestedFor = useRef<string | null>(null)
+  /** Для какого токена уже проверен уровень входа */
+  const [aalFor, setAalFor] = useState<string | null>(null)
+  const [mfaRequired, setMfaRequired] = useState(false)
 
   const userId = session?.user.id ?? null
 
@@ -89,6 +97,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     void loadProfile(userId)
   }, [userId, loadProfile])
 
+  const accessToken = session?.access_token ?? null
+  const refreshMfa = useCallback(async () => {
+    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel()
+    setMfaRequired(!!data && data.nextLevel === 'aal2' && data.currentLevel !== 'aal2')
+    const { data: s } = await supabase.auth.getSession()
+    setAalFor(s.session?.access_token ?? null)
+  }, [])
+
+  useEffect(() => {
+    if (!accessToken) return
+    void refreshMfa().catch(() => setAalFor(accessToken))
+  }, [accessToken, refreshMfa])
+
   const refreshProfile = useCallback(async () => (userId ? loadProfile(userId) : null), [userId, loadProfile])
 
   const signOut = useCallback(async (scope: 'local' | 'global' = 'local') => {
@@ -106,8 +127,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       passwordRecovery,
       refreshProfile,
       signOut,
+      mfaRequired: !!accessToken && mfaRequired,
+      mfaChecking: !!accessToken && aalFor !== accessToken,
+      refreshMfa,
     }),
-    [session, profile, roles, initializing, profileLoading, userId, profileFor, passwordRecovery, refreshProfile, signOut],
+    [session, profile, roles, initializing, profileLoading, userId, profileFor, passwordRecovery, refreshProfile, signOut, accessToken, mfaRequired, aalFor, refreshMfa],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

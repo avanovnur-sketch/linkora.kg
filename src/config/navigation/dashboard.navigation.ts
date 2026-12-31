@@ -1,4 +1,4 @@
-import { Bell, LayoutDashboard, Lock, Plug, UserCog } from 'lucide-react'
+import { Bell, LayoutDashboard, Lock, Plug, ShieldCheck, UserCog } from 'lucide-react'
 import { ROUTES } from '@/constants/routes'
 import type { NavSection } from './types'
 
@@ -23,6 +23,7 @@ export const dashboardNavigation: NavSection = {
       label: 'Настройки',
       items: [
         { id: 'account', label: 'Аккаунт', to: ROUTES.dashboardAccount, icon: UserCog },
+        { id: 'security', label: 'Безопасность', to: ROUTES.dashboardSecurity, icon: ShieldCheck },
         { id: 'connections', label: 'Подключённые аккаунты', to: ROUTES.dashboardConnections, icon: Plug },
         { id: 'privacy', label: 'Приватность', to: ROUTES.dashboardPrivacy, icon: Lock },
       ],

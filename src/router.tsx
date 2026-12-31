@@ -23,6 +23,7 @@ export const router = createBrowserRouter([
       { path: ROUTES.authCallback, element: standalone(<P.AuthCallbackPage />), handle: t('Вход') },
       { path: ROUTES.checkEmail, element: standalone(<P.CheckEmailPage />), handle: t('Подтвердите почту') },
       { path: ROUTES.resetPassword, element: standalone(<P.ResetPasswordPage />), handle: t('Новый пароль') },
+      { path: ROUTES.loginMfa, element: standalone(<P.MfaChallengePage />), handle: t('Код подтверждения') },
       {
         element: <GuestOnly />,
         children: [
@@ -121,6 +122,7 @@ export const router = createBrowserRouter([
                   { path: ROUTES.dashboard, element: <P.OverviewPage />, handle: t('Личный кабинет') },
                   { path: ROUTES.dashboardAccount, element: <P.AccountSettingsPage />, handle: t('Настройки аккаунта') },
                   { path: ROUTES.dashboardConnections, element: <P.ConnectionsPage />, handle: t('Подключённые аккаунты') },
+                  { path: ROUTES.dashboardSecurity, element: <P.SecurityPage />, handle: t('Безопасность') },
                   { path: ROUTES.dashboardPrivacy, element: <P.PrivacyPage />, handle: t('Приватность') },
                   {
                     element: <RequireOnboarded type="developer" />,

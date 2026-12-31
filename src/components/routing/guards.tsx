@@ -17,13 +17,13 @@ function GuardSpinner() {
 
 /** Только для авторизованных пользователей */
 export function RequireAuth({ children }: { children?: ReactNode }) {
-  const { session, initializing } = useAuth()
+  const { session, initializing, mfaRequired, mfaChecking } = useAuth()
   const location = useLocation()
-  if (initializing) return <GuardSpinner />
-  if (!session) {
-    const next = location.pathname + location.search
-    return <Navigate to={`${ROUTES.login}?next=${encodeURIComponent(next)}`} replace />
-  }
+  if (initializing || mfaChecking) return <GuardSpinner />
+  const next = location.pathname + location.search
+  if (!session) return <Navigate to={`${ROUTES.login}?next=${encodeURIComponent(next)}`} replace />
+  // Включена 2FA, а код ещё не введён (в том числе после входа через Google/GitHub)
+  if (mfaRequired) return <Navigate to={`${ROUTES.loginMfa}?next=${encodeURIComponent(next)}`} replace />
   return children ?? <Outlet />
 }
 

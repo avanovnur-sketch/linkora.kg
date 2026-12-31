@@ -85,6 +85,18 @@ export function describeNotification(n: AppNotification, myUsername?: string | n
         href: d.job_id ? ROUTES.jobDetail(d.job_id) : ROUTES.jobsPromotion,
         icon: Pin,
       }
+    case 'security_alert':
+      return {
+        text:
+          d.kind === 'mfa_enabled'
+            ? 'Двухфакторная защита включена'
+            : d.kind === 'mfa_disabled'
+              ? 'Двухфакторная защита отключена. Если это были не вы, смените пароль'
+              : 'Вход с нового устройства. Если это были не вы, смените пароль',
+        excerpt: d.kind === 'new_device' ? d.excerpt : null,
+        href: ROUTES.dashboardSecurity,
+        icon: d.kind === 'mfa_enabled' ? ShieldCheck : ShieldX,
+      }
     case 'billing_order_rejected':
       return { text: `Заявка на оплату ${order(d.number)} отклонена`, excerpt: d.excerpt, href: ROUTES.jobsPromotion, icon: Wallet }
     case 'job_application':

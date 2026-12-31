@@ -32,6 +32,7 @@ export type NotificationType =
   | 'billing_order_new'
   | 'billing_order_paid'
   | 'billing_order_rejected'
+  | 'security_alert'
 
 /** Снимок данных события: что именно произошло (название, статус и т.д.) */
 export type NotificationData = {
