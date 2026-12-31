@@ -1,0 +1,49 @@
+# Каждые 6 часов: проверяем, что сайт и база отвечают.
+# Запрос к базе заодно не даёт бесплатному Supabase поставить её на паузу из-за простоя.
+# Если что-то не отвечает — создаётся issue в репозитории, GitHub присылает владельцу письмо.
+#
+# Нужны переменные репозитория (Settings → Secrets and variables → Actions → Variables):
+#   SITE_URL                 https://linkora-kg.vercel.app
+#   SUPABASE_URL             https://<ref>.supabase.co
+#   SUPABASE_PUBLISHABLE_KEY sb_publishable_... (публичный ключ, тот же, что в сайте)
+name: Доступность
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Сайт
+        id: site
+        continue-on-error: true
+        run: curl -fsS -o /dev/null --max-time 30 "${{ vars.SITE_URL }}/version.json"
+      - name: База
+        id: db
+        continue-on-error: true
+        env:
+          URL: ${{ vars.SUPABASE_URL }}
+          KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+        run: curl -fsS -o /dev/null --max-time 30 -H "apikey: $KEY" "$URL/rest/v1/skills?select=id&limit=1"
+      - name: Сообщить о сбое
+        if: steps.site.outcome == 'failure' || steps.db.outcome == 'failure'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const site = '${{ steps.site.outcome }}', db = '${{ steps.db.outcome }}'
+            const title = 'Linkora не отвечает'
+            const open = await github.rest.issues.listForRepo({ ...context.repo, state: 'open', labels: 'uptime' })
+            if (open.data.some((i) => i.title === title)) return
+            await github.rest.issues.create({
+              ...context.repo, title, labels: ['uptime'],
+              body: `Проверка ${new Date().toISOString()}\n\n- Сайт: ${site}\n- База: ${db}\n\nЕсли не отвечает база — проверьте в Supabase, не стоит ли проект на паузе.`,
+            })
+            core.setFailed(title)
